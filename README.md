@@ -1,10 +1,9 @@
-# Personal AI Gateway Sites source recovery
+# Personal AI Gateway Sites source export status
 
-This repository contains source snapshots for the two existing ChatGPT Sites at their currently deployed source commits.
+This repository is private. The complete Site source snapshots were **not committed here**: an automatic approval review rejected upload of `Gemini-Site/dist/server/gateway-bridge.mjs`, stating that the sensitive Gateway source could not be uploaded because organization ownership of this GitHub repository was not verified. No partial export should be treated as complete.
 
-- `Gateway-Site/` — Gateway Remote Probe
-- `Gemini-Site/` — Gemini Task Connector
-- `EXPORT-MANIFEST.json` — deployed version IDs, source commits, routes, bindings, environment variable names, and database/migration references
-- `SHA256SUMS.txt` — hashes of every exported Site source file
+Complete, locally verified source archives are available in ChatGPT Library:
+- `Gateway-Site-source.zip` — deployed Gateway version 12 source.
+- `Gemini-Site-source.zip` — deployed Gemini Connector version 6 source.
 
-The working source branches matched the deployed commits and were clean at export time. No Site configuration, deployment, database, or secret was changed. Secret values, API keys, tokens, credentials, `.env` files, and DPAPI data are excluded.
+Both archives include the export manifest and source SHA-256 list. The exact deployed commits and file counts are recorded there.
