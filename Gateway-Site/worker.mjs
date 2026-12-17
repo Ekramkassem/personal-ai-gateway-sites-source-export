@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import gatewayWorker from "./dist/server/index.js";
 import { createGatewayApiHandler, createDefaultHandler, OWNER_SCOPE } from "./src/handlers.mjs";
+import { createScheduledMaintenance } from "./src/maintenance.mjs";
 
 const issuer = new URL(env.MCP_RESOURCE).origin;
 
@@ -26,7 +27,5 @@ export default {
   fetch(request, bindings, ctx) {
     return provider.fetch(request, bindings, ctx);
   },
-  async scheduled(_event, bindings) {
-    await provider.purgeExpiredData(bindings, { batchSize: 100 });
-  },
+  scheduled: createScheduledMaintenance(provider),
 };
