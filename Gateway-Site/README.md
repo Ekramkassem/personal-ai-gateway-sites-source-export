@@ -13,6 +13,15 @@ This is the ChatGPT-facing Gateway Worker deployed to Cloudflare. It is separate
 
 The Worker requires a GitHub OAuth login matching OWNER_GITHUB_LOGIN before issuing a Gateway token. The upstream GitHub token is used only to read /user; it is not stored in OAuth props. OAuth grants and tokens are stored in the dedicated OAUTH_KV namespace.
 
+## Live Cloudflare endpoint
+
+- ChatGPT connection 1: `https://personal-ai-gateway.sharmayoussef.workers.dev/mcp`
+- ChatGPT connection 2: `https://personal-ai-gateway.sharmayoussef.workers.dev/clone/mcp`
+- OAuth issuer: `https://personal-ai-gateway.sharmayoussef.workers.dev`
+- Required owner scope: `gateway:owner`.
+- GitHub owner identity: `Ekramkassem`.
+- Five Meta-RPC proxy tools are enabled after both live MCP routes passed unauthenticated OAuth challenge verification. The 83-tool inventory is covered by regression tests; authenticated live `tools/list` and upstream calls still require an owner OAuth session.
+
 ## Cloudflare resources — provisioned
 
 The dedicated resources were created successfully by GitHub Actions run 50089925799. The workflow verified the Cloudflare token and D1/KV read/write access before creating either resource.
@@ -29,9 +38,9 @@ Do not bind this Worker to the Gemini Connector D1 database. The Gemini Worker a
 Current state:
 - D1 and KV exist.
 - Gateway D1 migrations 0000_bridge.sql and 0001_operations.sql were applied successfully by GitHub Actions run 50090711729. The migration ledger now reports no pending migrations, and the devices/jobs schema was verified.
-- The Worker is deployed at https://personal-ai-gateway.sharmayoussef.workers.dev (version 8c881a94-5065-4b81-bfce-95c4f1889db8).
+- The Worker is deployed at https://personal-ai-gateway.sharmayoussef.workers.dev (version f2903f7d-4305-4fc7-a51a-74e8e41468f9).
 - No device or job rows have been imported from the existing ChatGPT Site.
-- The existing ChatGPT Site and its D1 remain the active production endpoint and rollback.
+- The existing ChatGPT Site and its D1 remain the active production endpoint and rollback. Windows Gateway still points to the old Site; do not switch it until old device/job state is preserved.
 
 The new Gateway schema is now created and verified by run 50090711729. No old Site data was copied and the old Site database was not touched.
 
@@ -41,7 +50,7 @@ The new Gateway schema is now created and verified by run 50090711729. No old Si
 - Wrangler deploy --dry-run: passed using the actual provisioned D1 and KV IDs.
 - Dry-run bundle: 305.86 KiB, 71.25 KiB gzip.
 - Cloudflare bindings resolved as env.DB = gateway-remote-probe and env.OAUTH_KV = gateway-oauth-kv.
-- The Worker is deployed; OAuth authorization-server and protected-resource metadata are live, and both MCP routes return the expected 401 challenge without a token.
+- The Worker is deployed; OAuth authorization-server and protected-resource metadata are live, and both MCP routes return the expected 401 challenge without a token. Deployment run 50099193584 passed after enabling the verified Meta-RPC proxy gate.
 
 ## GitHub OAuth App — still required
 
