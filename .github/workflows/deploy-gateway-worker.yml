@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ github.event.inputs.confirm == 'DEPLOY_GATEWAY' }}
+    if: ${{ github.ref_name == 'gateway-cloudflare-migration-20261217' && github.event.inputs.confirm == 'DEPLOY_GATEWAY' }}
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
