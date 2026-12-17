@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import lockedWorker from '../dist/server/index.js';
+import activeWorker from '../dist/server/index.js';
 import { readFileSync } from 'node:fs';
 
-// Simulate the post-verification build in memory only.
+// Exercise the deployed configuration and retain an explicit fail-closed regression variant.
 const source = readFileSync(new URL('../dist/server/index.js', import.meta.url), 'utf8');
-const { default: worker } = await import('data:text/javascript;base64,' +
-  Buffer.from(source.replace('const PROXY_ROUTES_VERIFIED=false', 'const PROXY_ROUTES_VERIFIED=true')).toString('base64'));
+const worker = activeWorker;
+const { default: unverifiedWorker } = await import('data:text/javascript;base64,' +
+  Buffer.from(source.replace('const PROXY_ROUTES_VERIFIED=true', 'const PROXY_ROUTES_VERIFIED=false')).toString('base64'));
 
 test('Meta-RPC proxy exposes 78+5 tools on /mcp and /clone/mcp, routes per clientIdentity, and fails closed when unconfigured', async () => {
   const listReq = new Request('https://gw.local/mcp', {
@@ -168,7 +169,7 @@ test('route lock, exact capability, no redirects and bounded RPC errors', async 
       assert.ok(options.signal);
       return Response.json({ jsonrpc: '2.0', id: 9, error: { code: -32602, message: 'bad args' } });
     };
-    for (const path of ['/mcp','/clone/mcp']) assert.ok((await call(valid, lockedWorker, path)).error);
+    for (const path of ['/mcp','/clone/mcp']) assert.ok((await call(valid, unverifiedWorker, path)).error);
     for (const url of [prefix+'cap1/mcp',prefix+'A'.repeat(64)+'/mcp',valid+'?a',valid+'#x',valid+'/',valid.replace('/q/','/q/../q/')])
       assert.ok((await call(url)).error);
     assert.equal(calls,0);
