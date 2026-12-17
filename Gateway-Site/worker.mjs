@@ -3,6 +3,7 @@ import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import gatewayWorker from "./dist/server/index.js";
 import { createGatewayApiHandler, createDefaultHandler, OWNER_SCOPE } from "./src/handlers.mjs";
 import { createScheduledMaintenance } from "./src/maintenance.mjs";
+import { createWorkerRouter } from "./src/router.mjs";
 
 const issuer = new URL(env.MCP_RESOURCE).origin;
 
@@ -23,9 +24,11 @@ const provider = new OAuthProvider({
   },
 });
 
+const router = createWorkerRouter(provider, gatewayWorker);
+
 export default {
   fetch(request, bindings, ctx) {
-    return provider.fetch(request, bindings, ctx);
+    return router.fetch(request, bindings, ctx);
   },
   scheduled: createScheduledMaintenance(provider),
 };
