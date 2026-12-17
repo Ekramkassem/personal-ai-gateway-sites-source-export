@@ -39,6 +39,9 @@ jobs:
       - name: Run unified MCP regression tests
         run: node --experimental-default-type=module --test Gemini-Site/tests/unified-mcp.test.mjs
 
+      - name: Run AgentTaskBroker and GNE Worker integration regression
+        run: node --experimental-default-type=module --test Gemini-Site/tests/edge_broker_d1/meta_rpc_d1_worker_integration.test.mjs
+
       - name: Validate Worker bundle without publishing
         uses: cloudflare/wrangler-action@v4
         with:
