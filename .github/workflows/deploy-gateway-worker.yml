@@ -86,18 +86,9 @@ jobs:
           fs.writeFileSync(process.env.RUNNER_TEMP + "/gateway-secrets.json", JSON.stringify(data));
           NODE
 
-      - name: Upload OAuth and Gemini upstream secrets
+      - name: Deploy Gateway Worker with OAuth and Gemini secrets
         working-directory: Gateway-Site
-        run: npx wrangler secret bulk "$RUNNER_TEMP/gateway-secrets.json"
-        env:
-          GITHUB_CLIENT_ID: ${{ secrets.GITHUB_CLIENT_ID }}
-          GITHUB_CLIENT_SECRET: ${{ secrets.GITHUB_CLIENT_SECRET }}
-          GEMINI_CHATGPT1_MCP_URL: ${{ secrets.GEMINI_CHATGPT1_MCP_URL }}
-          GEMINI_CHATGPT2_MCP_URL: ${{ secrets.GEMINI_CHATGPT2_MCP_URL }}
-
-      - name: Deploy Gateway Worker
-        working-directory: Gateway-Site
-        run: npx wrangler deploy
+        run: npx wrangler deploy --secrets-file "$RUNNER_TEMP/gateway-secrets.json"
 
       - name: Verify health and unauthenticated MCP rejection
         shell: bash
