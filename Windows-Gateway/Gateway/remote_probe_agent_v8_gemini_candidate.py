@@ -171,7 +171,7 @@ def job_payload(job,now=None):
 
 def report(status,**kw):
     # Never save tokens, lease, challenge, request body or response.
-    atomic(STATE,json.dumps({"state":status,"device_id":DEVICE,"utc":utc(),**kw}).encode())
+    atomic(STATE,json.dumps({"state":status,"device_id":DEVICE,"gateway_api_base":BASE,"utc":utc(),**kw}).encode())
 def diagnostic(event,job=None,error=None,now=None):
     # No raw inputs, file names, data, credentials, leases, or response bodies.
     client_utc=utc()
