@@ -23,11 +23,26 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v6
 
+      - name: Check required deployment secrets without printing them
+        env:
+          BRIDGE_KEY: ${{ secrets.BRIDGE_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$BRIDGE_KEY" || { echo "::error::BRIDGE_KEY is missing"; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN is missing"; exit 1; }
+
+      - name: Validate Worker bundle without publishing
+        uses: cloudflare/wrangler-action@v4
+        with:
+          wranglerVersion: "4.175.0"
+          workingDirectory: Gemini-Site
+          command: deploy --dry-run
+
       - name: Deploy Worker and install existing bridge secret
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          wranglerVersion: "4"
+          wranglerVersion: "4.175.0"
           workingDirectory: Gemini-Site
           secrets: |
             BRIDGE_KEY

@@ -1,6 +1,6 @@
 {
   "name": "gemini-task-connector",
-  "main": "dist/server/index.js",
+  "main": "worker.mjs",
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
   "d1_databases": [

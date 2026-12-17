@@ -6,11 +6,11 @@
 - Workers subdomain: `sharmayoussef.workers.dev`.
 - D1 database name: `gemini-task-connector`.
 - D1 database ID: `4386a898-12da-458e-b8f8-6cb989e804f9`.
-- Dashboard inspection on 2026-12-17 confirmed the database exists and currently has **0 tables** and no recorded queries. It is a newly created empty database.
+- Dashboard inspection confirmed the database was newly created and empty; GitHub Actions run 50049513668 subsequently applied all five remote D1 migrations successfully on 2026-12-17.
 
 ## Worker entrypoint and runtime
 - Wrangler config: `wrangler.jsonc`.
-- Entrypoint: `dist/server/index.js`.
+- Entrypoint: `worker.mjs`, a default-only wrapper of `dist/server/index.js` that preserves the original named exports for tests without exposing them as Worker entrypoints.
 - All relative Worker imports are included.
 - No build step or external npm runtime dependency is required.
 - D1 binding: `DB`.
@@ -47,12 +47,12 @@ The account ID and D1 database ID are already stored in `wrangler.jsonc`; no sep
 
 ## Controlled operations
 - `.github/workflows/migrate-gemini-d1.yml`: manual-only. Requires selecting `APPLY_MIGRATIONS`; it first lists pending remote migrations, then applies them to the configured new D1 database.
-- `.github/workflows/deploy-gemini-worker.yml`: manual-only. Requires entering `DEPLOY`; it deploys the Worker and installs `BRIDGE_KEY` from GitHub Actions Secrets.
+- `.github/workflows/deploy-gemini-worker.yml`: manual-only. Requires entering `DEPLOY`; it checks the required secrets without printing them, performs a dry-run bundle check, then deploys the Worker and installs `BRIDGE_KEY` from GitHub Actions Secrets.
 
 Do not run the migration workflow against any database other than the newly created empty `gemini-task-connector` database. The migration workflow does not export or import production data. The existing ChatGPT Sites database and its owner-queue capability/data remain separate and unchanged.
 
 ## Current boundary
-- No Cloudflare migrations have been applied yet.
+- All five Cloudflare D1 migrations were applied successfully in run 50049513668. No historical task/queue data has been imported.
 - No Cloudflare Worker has been deployed yet.
 - No Worker secret has been configured yet.
 - No production Site, Windows DPAPI state, or existing Gemini connection has been changed.
