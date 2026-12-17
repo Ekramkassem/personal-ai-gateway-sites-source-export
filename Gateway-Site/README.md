@@ -1,6 +1,6 @@
 # Personal AI Gateway — Cloudflare Worker candidate
 
-This is the ChatGPT-facing Gateway Worker deployed to Cloudflare. It is separate from Gemini-Site/ and Windows-Gateway/. The existing ChatGPT Site remains active as rollback until the Windows device and outstanding job state are safely migrated.
+This is the ChatGPT-facing Gateway Worker deployed to Cloudflare. It is separate from Gemini-Site/ and Windows-Gateway/. The Windows Gateway agent has been switched to this Worker. The existing ChatGPT Site and its D1 remain available as rollback; old nonterminal jobs were not migrated.
 
 ## MCP endpoints and authentication
 
@@ -20,14 +20,15 @@ The Worker requires a GitHub OAuth login matching OWNER_GITHUB_LOGIN before issu
 - OAuth issuer: `https://personal-ai-gateway.sharmayoussef.workers.dev`
 - Required owner scope: `gateway:owner`.
 - GitHub owner identity: `Ekramkassem`.
-- Five Meta-RPC proxy tools are enabled after both live MCP routes passed unauthenticated OAuth challenge verification. The 83-tool inventory is covered by regression tests; authenticated live `tools/list` and upstream calls still require an owner OAuth session.
+- Five Meta-RPC proxy tools are enabled after both live MCP routes passed unauthenticated OAuth challenge verification. The 83-tool inventory is covered by regression tests; authenticated live `tools/list` and upstream calls still require the first owner OAuth session from ChatGPT.
 
 ## Windows Provider Bridge routing
 
 - `/api/v1/*` is routed directly to the Gateway device handler, separately from the OAuth-protected `/mcp` and `/clone/mcp` routes.
 - The device API requires the existing `X-Device-Key`, rejects browser `Origin` and `oai-authenticated-user-id` headers, and never receives the ChatGPT OAuth token.
-- A shadow registration of `yosif-pc` into the new D1 using the existing DPAPI key succeeded; heartbeat also succeeded. The packaged Windows agent module was then tested against Cloudflare with the allowlisted origin override and `User-Agent: Personal-AI-Gateway/8.0`; both register and heartbeat returned HTTP 200 without forwarding the old Site bearer. The running service's origin was not changed, so it still polls the old ChatGPT Site.
-- Do not switch the Windows agent until the old Site's outstanding jobs are reconciled or preserved and a new authenticated ChatGPT MCP session has been verified.
+- `yosif-pc` was registered in the new D1 with its existing DPAPI key; the real scheduled Windows agent now runs with the persistent user override `GATEWAY_REMOTE_PROBE_BASE=https://personal-ai-gateway.sharmayoussef.workers.dev/api/v1`.
+- The `AI Workspace Gateway Remote Probe` scheduled task is Running. Its live `state.json` reports `state=online` and `gateway_api_base` equal to the Cloudflare Worker URL. The agent's Cloudflare register + heartbeat path is therefore active; the old Site bearer is omitted.
+- The Gemini Site Provider Sync task and Gemini Connector were not changed. The old ChatGPT Site remains available as rollback; its outstanding queued/leased jobs and the old local plan/run/dispatch state were not migrated.
 
 ## ChatGPT client connection
 
@@ -49,20 +50,20 @@ Do not bind this Worker to the Gemini Connector D1 database. The Gemini Worker a
 Current state:
 - D1 and KV exist.
 - Gateway D1 migrations 0000_bridge.sql and 0001_operations.sql were applied successfully by GitHub Actions run 50090711729. The migration ledger now reports no pending migrations, and the devices/jobs schema was verified.
-- The Worker is deployed at https://personal-ai-gateway.sharmayoussef.workers.dev (version 0cf205a1-fded-4f6f-8782-8b3e82b315ba).
+- The Worker is deployed at https://personal-ai-gateway.sharmayoussef.workers.dev (version 609b9e9e-a02d-48d6-aebf-e894fcb076d3).
 - No old Site rows were copied. The device `yosif-pc` was newly registered in the new D1 using its existing DPAPI-stored device key; registration and heartbeat both returned HTTP 200. Only the key digest is stored by the Worker.
 - No queued, leased, or incomplete jobs were copied from the old Site.
-- The existing ChatGPT Site and its D1 remain the active production endpoint and rollback. Windows Gateway still points to the old Site; do not switch it until old device/job state is preserved.
+- The existing ChatGPT Site and its D1 remain available as rollback. Windows Gateway now points to Cloudflare; old Site job rows were intentionally left in the old D1 and were not replayed.
 
 The new Gateway schema is now created and verified by run 50090711729. No old Site data was copied and the old Site database was not touched.
 
 ## Current verification (2026-12-17)
 
-- Gateway-Site regression suite: 12/12 passed before the offline_access compatibility patch; the deployment workflow now reruns the full suite and verifies refresh-scope metadata.
+- Gateway-Site regression suite: 12/12 passed after the offline_access compatibility patch.
 - Wrangler deploy --dry-run: passed using the actual provisioned D1 and KV IDs.
 - Dry-run bundle: 305.86 KiB, 71.25 KiB gzip.
 - Cloudflare bindings resolved as env.DB = gateway-remote-probe and env.OAUTH_KV = gateway-oauth-kv.
-- The Worker is deployed; OAuth authorization-server and protected-resource metadata are live, and both MCP routes return the expected 401 challenge without a token. Deployment run 50100735059 passed after adding the Windows device API route. The run passed 12/12 tests, OAuth metadata checks, both MCP challenges, and the device-key route smoke test.
+- The Worker is deployed; authorization-server metadata advertises `gateway:owner` and `offline_access`, protected-resource metadata requires only `gateway:owner`, and both MCP routes return the expected 401 challenge without a token. Deployment run 50107585669 passed 12/12 tests, OAuth metadata checks, both MCP challenges, and the Windows device-key route smoke test.
 
 ## GitHub OAuth App — configured
 
@@ -74,7 +75,7 @@ Registered GitHub OAuth App settings:
 - Requested GitHub scope: read:user only.
 - OWNER_GITHUB_LOGIN is currently Ekramkassem.
 
-The OAuth App secrets are present as THE_GITHUB_CLIENT_ID and THE_GITHUB_CLIENT_SECRET in GitHub Actions. The deploy workflow maps them to the Worker bindings GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET. The callback URL was checked in GitHub settings and matches `/callback`; no owner sign-in has been completed yet.
+The OAuth App secrets are present as THE_GITHUB_CLIENT_ID and THE_GITHUB_CLIENT_SECRET in GitHub Actions. The deploy workflow maps them to the Worker bindings GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET. The callback URL was checked in GitHub settings and matches `/callback`; no ChatGPT owner sign-in has been completed yet.
 
 ## GitHub Actions secrets and Cloudflare permissions
 
@@ -95,19 +96,21 @@ The Cloudflare token was successfully verified by the provisioning workflow and 
 - D1 Read/Write
 - Workers KV Storage Read/Write
 
-## D1 data migration and safe cutover
+## D1 data migration and cutover result
 
-The new schema creates devices and jobs; it does not copy live rows from the current ChatGPT Site database.
+The new schema creates devices and jobs. No old Site rows were copied.
 
-Before changing the Windows Gateway origin or disabling the old ChatGPT Site:
+1. Same-key registration of `yosif-pc` into the new D1 is complete. The raw device key remains in Windows DPAPI; Cloudflare stores only its SHA-256 digest.
+2. The Windows scheduled task `AI Workspace Gateway Remote Probe` has been switched to the Cloudflare API base through the persistent user environment variable. Live `state.json` confirms `online` and the exact Cloudflare `gateway_api_base`.
+3. Old Site queued, leased, waiting, and `needs_review` job/plan/run/dispatch state was intentionally not migrated, per owner direction. It remains on the old Site/D1 and is not automatically replayed.
+4. Keep the old ChatGPT Site and its D1 available as rollback until ChatGPT owner OAuth, 83-tool discovery, upstream Meta-RPC calls, and a read-only Gateway status roundtrip pass.
 
-1. Same-key re-registration of `yosif-pc` into the new D1 is complete. The old Site's job rows have not been copied.
-2. Preserve or reconcile any old Site queued, leased, or incomplete jobs before changing the running agent origin. The new D1 stores only the SHA-256 device-key digest; the raw key remains in Windows DPAPI.
-3. Reconcile nonterminal jobs without replaying uncertain mutations.
-4. Verify the new Worker heartbeat, /mcp, /clone/mcp, OAuth discovery, token issuance, tool discovery (83 tools), and a read-only Gateway status call.
-5. Keep the old ChatGPT Site and its D1 intact as rollback until all checks pass.
+## OAuth refresh-token support
 
-The old Gateway dashboard currently has one queued plan, one waiting run, and one dispatch marked needs_review. These local Gateway records must remain untouched during the Cloudflare resource setup.
+- Authorization-server metadata advertises `offline_access` and `grant_types_supported` includes `refresh_token`.
+- Protected-resource metadata advertises only `gateway:owner`; `offline_access` is not a resource permission.
+- The consent page renders the client-requested scopes, and the selected scopes pass through `approveConsent()` and `completeAuthorization()`.
+- Deployment run 50107585669 verified both metadata documents and passed 12/12 tests. A real ChatGPT authorization/refresh roundtrip remains pending until the new custom MCP connection is added.
 
 ## Meta-RPC proxy gate
 
@@ -117,9 +120,9 @@ The old Gateway dashboard currently has one queued plan, one waiting run, and on
 
 1. Gateway D1 migrations are complete (run 50090711729); verify the ledger before deployment.
 2. GitHub OAuth App is configured and its Client ID/Secret are stored as THE_GITHUB_CLIENT_ID and THE_GITHUB_CLIENT_SECRET repository secrets.
-3. deploy-gateway-worker.yml ran successfully (GitHub Actions run 50100735059). It passed 12/12 tests, dry-run, D1 ledger checks, deployment, OAuth metadata checks, both MCP 401 challenges, and the Windows device API route smoke test.
+3. deploy-gateway-worker.yml ran successfully (GitHub Actions run 50107585669). It passed 12/12 tests, dry-run, D1 ledger checks, deployment, `offline_access` metadata checks, both MCP 401 challenges, and the Windows device API route smoke test.
 4. PROXY_ROUTES_VERIFIED=true is enabled only after the live route-protection checks passed. Authenticated upstream tool calls still require a real owner OAuth session.
-5. Do not change the Windows Gateway origin or disable the old ChatGPT Site until device identity and nonterminal jobs are migrated and verified.
+5. Windows Gateway origin is now Cloudflare and the live task reports online. The old Site remains active as rollback; its nonterminal jobs were intentionally left there and not replayed.
 
 ## Source provenance
 
