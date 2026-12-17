@@ -7,9 +7,9 @@
 ## Cloudflare Gateway transition readiness
 
 - `remote_probe_agent_v8_gemini_candidate.py` supports `GATEWAY_REMOTE_PROBE_BASE` with a strict allowlist: the current ChatGPT Site endpoint (default) or the new Cloudflare `/api/v1` endpoint.
-- The default remains the existing ChatGPT Site URL; the running service has not been switched or restarted.
+- The code default remains the existing ChatGPT Site URL for rollback. The active scheduled task now has the persistent user override set to the Cloudflare `/api/v1` endpoint.
 - Requests use `User-Agent: Personal-AI-Gateway/8.0` so Cloudflare accepts the Windows Python client. The old `OAI-Sites-Authorization` bearer is sent only to the legacy ChatGPT Site; Cloudflare receives only the existing DPAPI device key.
-- On 2026-12-17, the actual Windows agent module loaded the DPAPI credential and successfully completed `register` and `heartbeat` against the new Cloudflare Worker (HTTP 200 for both). No raw key was printed.
+- On 2026-12-17, the scheduled task `AI Workspace Gateway Remote Probe` was restarted with the persistent user override. Its live `state.json` reports `state=online` and `gateway_api_base=https://personal-ai-gateway.sharmayoussef.workers.dev/api/v1`. The same DPAPI key is used; no raw key was printed. The old ChatGPT Site remains available as rollback, and old queued jobs were not migrated.
 
 ## GNE and AgentTaskBroker
 - gne/ ? 19 local execution tools and FastMCP adapter.
