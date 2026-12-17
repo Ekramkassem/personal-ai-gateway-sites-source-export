@@ -95,14 +95,32 @@ jobs:
         run: |
           set -euo pipefail
           base="https://personal-ai-gateway.sharmayoussef.workers.dev"
-          curl -fsS "$base/healthz"
+          auth_meta="$(curl -fsS "$base/.well-known/oauth-authorization-server")"
+          echo "$auth_meta" | jq -e --arg issuer "$base" '
+            .issuer == $issuer and
+            .authorization_endpoint == ($issuer + "/authorize") and
+            .token_endpoint == ($issuer + "/oauth/token") and
+            (.scopes_supported | index("gateway:owner") != null)
+          ' >/dev/null || { echo "::error::OAuth authorization-server metadata is invalid"; exit 1; }
+
+          resource_meta="$(curl -fsS "$base/.well-known/oauth-protected-resource")"
+          echo "$resource_meta" | jq -e --arg resource "$base/" --arg issuer "$base" '
+            .resource == $resource and
+            (.authorization_servers | index($issuer) != null) and
+            (.scopes_supported | index("gateway:owner") != null)
+          ' >/dev/null || { echo "::error::Protected-resource metadata is invalid"; exit 1; }
+
           for route in /mcp /clone/mcp; do
-            status="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+            headers="$(mktemp)"
+            status="$(curl -sS -D "$headers" -o /dev/null -w '%{http_code}' -X POST \
               -H 'content-type: application/json' \
               --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
               "$base$route")"
-            test "$status" = "401" || { echo "::error::Expected OAuth rejection on $route, got HTTP $status"; exit 1; }
-            echo "$route correctly rejected unauthenticated access."
+            test "$status" = "401" || { echo "::error::Expected OAuth rejection on $route, got HTTP $status"; cat "$headers"; exit 1; }
+            grep -qi 'resource_metadata=.*\.well-known/oauth-protected-resource' "$headers" || { echo "::error::Missing protected-resource challenge on $route"; cat "$headers"; exit 1; }
+            grep -qi 'scope="gateway:owner"' "$headers" || { echo "::error::Missing owner scope challenge on $route"; cat "$headers"; exit 1; }
+            rm -f "$headers"
+            echo "$route correctly rejected unauthenticated access with the owner OAuth challenge."
           done
 
       - name: Deployment boundary summary
