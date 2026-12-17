@@ -34,7 +34,15 @@ Current state:
 - No device or job rows have been imported from the existing ChatGPT Site.
 - The existing ChatGPT Site and its D1 remain the active production endpoint and rollback.
 
-Use the manual workflow .github/workflows/migrate-gateway-d1.yml to create the empty Gateway schema. This does not touch the old Site database.
+The new Gateway schema is now created and verified by run 50090711729. No old Site data was copied and the old Site database was not touched.
+
+## Current verification (2026-12-17)
+
+- Gateway-Site regression suite: 10/10 passed.
+- Wrangler deploy --dry-run: passed using the actual provisioned D1 and KV IDs.
+- Dry-run bundle: 305.86 KiB, 71.25 KiB gzip.
+- Cloudflare bindings resolved as env.DB = gateway-remote-probe and env.OAUTH_KV = gateway-oauth-kv.
+- The Worker is still not deployed; the missing GitHub OAuth App secrets are the remaining deployment blocker.
 
 ## GitHub OAuth App — still required
 
