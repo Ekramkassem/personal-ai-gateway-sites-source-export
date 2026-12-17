@@ -1,0 +1,659 @@
+{
+  "protocol": 8,
+  "previous_mcp_tools": 19,
+  "new_mcp_tools": 59,
+  "total_mcp_tools": 78,
+  "tools": [
+    {
+      "tool_name": "gateway_advanced_job_cancel",
+      "operation": "advanced_job_cancel",
+      "args": [
+        "job_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_advanced_job_kick",
+      "operation": "advanced_job_kick",
+      "args": [
+        "job_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_advanced_job_status",
+      "operation": "advanced_job_status",
+      "args": [
+        "job_id"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_advanced_job_submit",
+      "operation": "advanced_job_submit",
+      "args": [
+        "job_id",
+        "operation",
+        "args"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_code_artifact_offset",
+      "operation": "code_artifact_offset",
+      "args": [
+        "sha256"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_code_artifact_put",
+      "operation": "code_artifact_put",
+      "args": [
+        "sha256",
+        "offset",
+        "data_base64"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_code_artifact_read",
+      "operation": "code_artifact_read",
+      "args": [
+        "sha256",
+        "offset"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_code_artifact_seal",
+      "operation": "code_artifact_seal",
+      "args": [
+        "sha256",
+        "size"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_code_dispatch_cancel",
+      "operation": "code_dispatch_cancel",
+      "args": [
+        "dispatch_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_code_dispatch_kick",
+      "operation": "code_dispatch_kick",
+      "args": [
+        "dispatch_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_code_dispatch_status",
+      "operation": "code_dispatch_status",
+      "args": [
+        "dispatch_id"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_code_job_apply",
+      "operation": "code_job_apply",
+      "args": [
+        "job_id",
+        "artifact_sha256"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_code_job_dispatch",
+      "operation": "code_job_dispatch",
+      "args": [
+        "dispatch_id",
+        "job_id",
+        "operation"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_code_job_prepare",
+      "operation": "code_job_prepare",
+      "args": [
+        "job_id",
+        "workspace_id",
+        "path",
+        "base_sha256",
+        "task",
+        "model",
+        "effort"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_code_job_status",
+      "operation": "code_job_status",
+      "args": [
+        "job_id"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_code_workspace_allocate",
+      "operation": "code_workspace_allocate",
+      "args": [
+        "workspace_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_code_workspace_apply",
+      "operation": "code_workspace_apply",
+      "args": [
+        "workspace_id",
+        "path",
+        "base_sha256",
+        "new_sha256"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_code_workspace_snapshot",
+      "operation": "code_workspace_snapshot",
+      "args": [
+        "workspace_id",
+        "path"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_desktop_capture_read",
+      "operation": "desktop_capture_read",
+      "args": [
+        "job_id",
+        "name",
+        "offset"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_desktop_job_cancel",
+      "operation": "desktop_job_cancel",
+      "args": [
+        "job_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_desktop_job_kick",
+      "operation": "desktop_job_kick",
+      "args": [
+        "job_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_desktop_job_status",
+      "operation": "desktop_job_status",
+      "args": [
+        "job_id"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_desktop_job_submit",
+      "operation": "desktop_job_submit",
+      "args": [
+        "job_id",
+        "operation",
+        "args"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_worker_status",
+      "operation": "gateway_worker_status",
+      "args": [],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_managed_job_cancel",
+      "operation": "managed_job_cancel",
+      "args": [
+        "job_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_managed_job_kick",
+      "operation": "managed_job_kick",
+      "args": [
+        "job_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_managed_job_status",
+      "operation": "managed_job_status",
+      "args": [
+        "job_id"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_managed_job_submit",
+      "operation": "managed_job_submit",
+      "args": [
+        "job_id",
+        "operation",
+        "args"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_multi_dispatch_cancel",
+      "operation": "multi_dispatch_cancel",
+      "args": [
+        "dispatch_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_multi_dispatch_kick",
+      "operation": "multi_dispatch_kick",
+      "args": [
+        "dispatch_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_multi_dispatch_status",
+      "operation": "multi_dispatch_status",
+      "args": [
+        "dispatch_id"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_multi_dispatch_submit",
+      "operation": "multi_dispatch_submit",
+      "args": [
+        "dispatch_id",
+        "job_id",
+        "operation"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_multi_job_status",
+      "operation": "multi_job_status",
+      "args": [
+        "job_id"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_native_batch_cancel",
+      "operation": "native_batch_cancel",
+      "args": [
+        "batch_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_native_batch_kick",
+      "operation": "native_batch_kick",
+      "args": [
+        "batch_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_native_batch_status",
+      "operation": "native_batch_status",
+      "args": [
+        "batch_id"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_native_batch_submit",
+      "operation": "native_batch_submit",
+      "args": [
+        "batch_id",
+        "job_ids"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_windows_service_list",
+      "operation": "windows_service_list",
+      "args": [
+        "limit"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_workspace_list",
+      "operation": "workspace_list",
+      "args": [
+        "workspace_id",
+        "directory"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_workspace_move",
+      "operation": "workspace_move",
+      "args": [
+        "workspace_id",
+        "path",
+        "destination",
+        "expected_sha256"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_workspace_quarantine",
+      "operation": "workspace_quarantine",
+      "args": [
+        "workspace_id",
+        "path",
+        "expected_sha256",
+        "trash_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_workspace_restore",
+      "operation": "workspace_restore",
+      "args": [
+        "workspace_id",
+        "path",
+        "expected_sha256",
+        "trash_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_workspace_search",
+      "operation": "workspace_search",
+      "args": [
+        "workspace_id",
+        "query",
+        "limit"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_host_file_apply",
+      "operation": "host_file_apply",
+      "args": [
+        "root_id",
+        "path",
+        "base_sha256",
+        "new_sha256"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_host_file_info",
+      "operation": "host_file_info",
+      "args": [
+        "root_id",
+        "path"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_host_file_list",
+      "operation": "host_file_list",
+      "args": [
+        "root_id",
+        "path"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_host_file_read",
+      "operation": "host_file_read",
+      "args": [
+        "root_id",
+        "path",
+        "offset",
+        "expected_sha256",
+        "encoding"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_host_file_snapshot",
+      "operation": "host_file_snapshot",
+      "args": [
+        "root_id",
+        "path"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_host_roots",
+      "operation": "host_roots",
+      "args": [],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_host_terminal_cancel",
+      "operation": "host_terminal_cancel",
+      "args": [
+        "job_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_host_terminal_kick",
+      "operation": "host_terminal_kick",
+      "args": [
+        "job_id"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_host_terminal_status",
+      "operation": "host_terminal_status",
+      "args": [
+        "job_id"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_host_terminal_submit",
+      "operation": "host_terminal_submit",
+      "args": [
+        "job_id",
+        "root_id",
+        "cwd",
+        "executable",
+        "argv",
+        "timeout_seconds"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_gemini_queue_prepare",
+      "operation": "gemini_queue_prepare",
+      "args": [
+        "task_id",
+        "project",
+        "instructions",
+        "context",
+        "inputs"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_gemini_queue_enqueue",
+      "operation": "gemini_queue_enqueue",
+      "args": [
+        "task_id",
+        "request_sha256",
+        "approval"
+      ],
+      "mutating": true
+    },
+    {
+      "tool_name": "gateway_gemini_queue_status",
+      "operation": "gemini_queue_status",
+      "args": [
+        "task_id"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_gemini_queue_receipt",
+      "operation": "gemini_queue_receipt",
+      "args": [
+        "task_id"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_gemini_queue_artifact",
+      "operation": "gemini_queue_artifact",
+      "args": [
+        "task_id",
+        "path",
+        "offset"
+      ],
+      "mutating": false
+    },
+    {
+      "tool_name": "gateway_gemini_queue_prompt",
+      "operation": "gemini_queue_prompt",
+      "args": [],
+      "mutating": false
+    }
+  ],
+  "managed_nested_operations": {
+    "git_create": [
+      "project_id",
+      "entries"
+    ],
+    "git_fork": [
+      "project_id",
+      "lane_id",
+      "base"
+    ],
+    "git_apply": [
+      "project_id",
+      "lane_id",
+      "base",
+      "replacements"
+    ],
+    "git_merge": [
+      "project_id",
+      "lane_id",
+      "main_base",
+      "lane_head"
+    ],
+    "git_inspect": [
+      "project_id",
+      "lane_id"
+    ],
+    "git_snapshot": [
+      "project_id",
+      "lane_id",
+      "base",
+      "path"
+    ],
+    "multi_prepare": [
+      "job_id",
+      "project_id",
+      "lane_id",
+      "base",
+      "task",
+      "model",
+      "effort"
+    ],
+    "multi_apply": [
+      "job_id",
+      "expected_replacements"
+    ],
+    "artifact_offset": [
+      "sha256"
+    ],
+    "artifact_put": [
+      "sha256",
+      "offset",
+      "data_base64"
+    ],
+    "artifact_seal": [
+      "sha256",
+      "size"
+    ],
+    "workspace_allocate": [
+      "workspace_id"
+    ],
+    "workspace_snapshot": [
+      "workspace_id",
+      "path"
+    ],
+    "workspace_apply": [
+      "workspace_id",
+      "path",
+      "base_sha256",
+      "new_sha256"
+    ]
+  },
+  "advanced_nested_operations": {
+    "test_run": [
+      "project_id",
+      "lane_id",
+      "base",
+      "profile",
+      "cases"
+    ],
+    "review_inspect": [
+      "paths"
+    ]
+  },
+  "desktop_nested_operations": {
+    "find": [
+      "exe",
+      "title"
+    ],
+    "execute": [
+      "exe",
+      "title",
+      "hwnd",
+      "expected_pid",
+      "expected_created",
+      "steps"
+    ]
+  },
+  "limits": {
+    "arguments_bytes": 40000,
+    "result_bytes": 48000,
+    "artifact_chunk_decoded_bytes": 24576,
+    "artifact_chunk_base64_chars": 32768,
+    "artifact_max_bytes": 67108864,
+    "host_snapshot_max_bytes": 4194304,
+    "host_apply_max_bytes": 4194304,
+    "host_terminal_max_seconds": 180,
+    "host_terminal_pending": 1,
+    "host_terminal_local_consent": true
+  },
+  "candidate_sha256": {
+    "remote_gateway_catalog_candidate.py": "d4e67a6afa1ca0bad21a8d5c44487f77acd12cdbc5b3a0397b58bd5f9d217ce6",
+    "remote_desktop_jobs_candidate.py": "f3ef718e70b0d2f30bb273b1123929423b973804e046a221798e423fcc149f8f",
+    "remote_collaboration_v4_candidate.py": "df0c121cc91741f7ad7bf39a848373588099ef9b74aad7e4c11ab7507535ac40",
+    "remote_host_access_v8_candidate.py": "ef49f32414b16df34f679dda0a23c99c5891f370425338592de5499401e77ad6",
+    "remote_unified_operations_v8_gemini_candidate.py": "8cdff4ebca9609da3fcf1ed75e84dc885f2dc2828014c185e80f316e852e5c3b",
+    "remote_probe_agent_v8_gemini_candidate.py": "965c2069c7677b6e9aae740dc720ac1905dfcdfa1be458707098c40b34de3727",
+    "remote_gemini_queue_candidate.py": "17e5b4bab3612411b6de3b72a5d7df6db1918dade6a08f2ec145427a6c222d7f",
+    "gemini_queue_local.py": "456fba75726792f496ee9cd41a91f95dbc55f1e1e285c39c8da501bd5fc9c53b",
+    "remote_gemini_queue_v8_candidate_test.py": "07daf4c245a11d87da17a361b64f4d6d931e85bb10dd66d12faffc21b2969f26"
+  },
+  "previous_release_mcp_tools": 62,
+  "v8_new_tools": 10
+}
