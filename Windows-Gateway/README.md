@@ -20,6 +20,10 @@ The release checkpoint had the older st_nlink == 1 restriction. The live, Gemini
 - The current Logs/terminal-owner-v1.json source-pin manifest is included. Its pythonw.exe hash was checked against the actual installed interpreter on the source PC; the executable itself is intentionally not stored in GitHub.
 - Gemini Desktop's actual Terminal regression had already completed through the Gemini Task Connector: job 20261217140500000000000000000001, exit code 0, empty stderr, and output GEMINI_CONNECTOR_TERMINAL_HARDLINK_FIX_OK. This is recorded evidence; the live test is not being replayed.
 
+## Cloudflare transition readiness
+
+The Windows Provider Bridge candidate now supports the new Gateway Worker without changing its current default. Set `GATEWAY_REMOTE_PROBE_BASE` to `https://personal-ai-gateway.sharmayoussef.workers.dev/api/v1` only when the owner authorizes cutover. The default remains the existing ChatGPT Site endpoint. The actual agent module was tested against Cloudflare using the current DPAPI key: register and heartbeat both returned HTTP 200. The running service was not restarted or switched, and no old queued/leased jobs were migrated.
+
 ## Included components
 
 - Gateway/gateway_v13.py and its V13 import closure.
