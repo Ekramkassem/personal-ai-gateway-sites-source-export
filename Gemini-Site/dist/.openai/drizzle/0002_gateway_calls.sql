@@ -11,11 +11,12 @@ CREATE TABLE IF NOT EXISTS gateway_calls (
   lease_until INTEGER,
   expires INTEGER NOT NULL,
   created INTEGER NOT NULL,
-  updated INTEGER NO NULL,
-  UNIQUE(kueue_hash, request_id)
+  updated INTEGER NOT NULL,
+  UNIQUE(queue_hash, request_id)
 );
 CREATE INDEX IF NOT EXISTS gateway_calls_dispatch
   ON gateway_calls(queue_hash, status, lease_until, created);
 CREATE TABLE IF NOT EXISTS gateway_bridge_state (
-  id INTEGER PRIMARY KEY CHECKYHJKˆ\ÝÜÙY[ˆS•QÑTˆ“Õ•S
-NÂ
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  last_seen INTEGER NOT NULL
+);
