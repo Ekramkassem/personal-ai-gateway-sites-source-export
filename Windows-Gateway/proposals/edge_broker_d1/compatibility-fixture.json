@@ -1,0 +1,78 @@
+{
+  "schema_version": "2.0.0-stage2-draft",
+  "generated_from": {
+    "contract_schema": "C:\\Users\\YOSIF\\Documents\\AI-Workspace\\Logs\\GeminiCollaboration\\GEMINI-STAGE2-20261215-CONTRACT.schema.json",
+    "broker_reference": "C:\\Users\\YOSIF\\Documents\\AI-Workspace\\Logs\\GeminiCollaboration\\GEMINI-STAGE2-20261215-broker-reference.mjs",
+    "missing_artifacts": [
+      "GEMINI-STAGE2-CONNECTOR-RPC.schema.json",
+      "GEMINI-STAGE2-connector-rpc-reference.mjs"
+    ]
+  },
+  "method_mapping": {
+    "createTask": "createTask(auth, req) -> agent_tasks + agent_task_events + agent_wake_events + agent_task_artifacts",
+    "beginDispatch": "beginDispatch(auth, taskId, adapterId, opts) -> dispatching + revision CAS",
+    "recordDispatchOutcome": "recordDispatchOutcome(auth, taskId, outcome) -> waiting_for_agent | dispatch_uncertain | failed",
+    "reconcileDispatch": "reconcileDispatch(auth, taskId, { target_state, receipt }) -> receipt-only reconciliation",
+    "claimTask": "claimTask(auth, taskId, opts) -> claimed + lease + task.claimed event",
+    "heartbeat": "heartbeat(auth, taskId, leaseToken, opts) -> extend lease_expires_at",
+    "submitResult": "submitResult(auth, taskId, result) -> completed + result_envelope_json + output artifacts",
+    "failTask": "failTask(auth, taskId, err) -> failed + error_envelope_json (requires active lease)",
+    "cancelTask": "cancelTask(auth, taskId, reason) -> cancelled + cleanup_state=pending + agent_task_cleanups",
+    "recordCleanupReceipt": "recordCleanupReceipt(auth, taskId, receipt) -> cleanup_state + cleanup_receipts_json"
+  },
+  "compatibility_diff": {
+    "principal": {
+      "d1_edge_broker": "{ principal_id, agent_id, role, auth_method }",
+      "contract_schema": "{ principal_id, agent_id, role, auth_method }",
+      "broker_reference": "{ principal, agent, roles[] }",
+      "status": "aligned_with_contract_schema"
+    },
+    "lease": {
+      "d1_edge_broker": "flat columns (lease_token, lease_owner_agent, lease_owner_principal, lease_acquired_at, lease_expires_at)",
+      "contract_schema": "nested lease object",
+      "status": "mapped_1_to_1"
+    },
+    "idempotency": {
+      "d1_edge_broker": "^[A-Za-z0-9._:-]{1,128}$ (principal-scoped UNIQUE(authenticated_principal_id, idempotency_key))",
+      "contract_schema": "minLength 1, maxLength 128",
+      "broker_reference": "^[A-Za-z0-9._:-]{1,128}$ (principal-scoped)",
+      "status": "aligned_with_broker_reference"
+    },
+    "result": {
+      "d1_edge_broker": "result_idempotency_key + result_sha256 + result_envelope_json",
+      "contract_schema": "nested result_envelope",
+      "status": "mapped_1_to_1"
+    },
+    "artifact": {
+      "d1_edge_broker": "agent_task_artifacts table + result_envelope_json.artifacts",
+      "contract_schema": "artifacts[] with path <= 512, sha256 ^[0-9a-f]{64}$",
+      "status": "mapped_1_to_1"
+    },
+    "cleanup": {
+      "d1_edge_broker": "cleanup_state + cleanup_receipts_json + agent_task_cleanups",
+      "contract_schema": "not in draft schema (D1 P0 extension)",
+      "status": "d1_extension"
+    },
+    "lifecycle_transitions": {
+      "d1_edge_broker": "11 states; dispatch_uncertain never auto-replays; reconcileDispatch receipt-only to waiting_for_agent|failed|cancelled",
+      "contract_schema": "11 states",
+      "status": "aligned"
+    },
+    "hop_limit": {
+      "d1_edge_broker": "HARD_MAX_HOPS = 8 (frozen P0)",
+      "contract_schema": "maximum: 16",
+      "broker_reference": "HARD_MAX_HOPS = 8",
+      "status": "aligned_with_broker_reference"
+    },
+    "errors": {
+      "d1_edge_broker": "EdgeBrokerError(code, message, status)",
+      "broker_reference": "BrokerError(code, message, details)",
+      "status": "equivalent_with_http_status"
+    },
+    "revision": {
+      "d1_edge_broker": "integer revision CAS on every mutation",
+      "contract_schema": "not in draft schema (D1 P0 extension)",
+      "status": "d1_extension"
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-ai-gateway.local/schemas/stage2-connector-meta-rpc-v3-20261216.schema.json",
+  "title": "Personal AI Gateway — Stage 2 Connector 5-Tool Meta-RPC Facade v3 Schema",
+  "description": "Hardened v3 JSON Schema separating Stage-2 principal-scoped idempotency_key (^[A-Za-z0-9._:-]{1,128}$) from Gateway gateway_calls.request_id (^[A-Za-z0-9_-]{1,64}$), forbidding caller-supplied bytes_verified_by_trusted_source, enforcing full nested per-tool schemas, and fixing gateway_device_status special routing.",
+  "$defs": {
+    "uuidV4": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "hex32": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "sha256Lower": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "opaquePrincipalId": {
+      "type": "string",
+      "pattern": "^prin_[0-9a-f]{32}$",
+      "description": "Domain-separated opaque principal ID derived from trusted auth context; NEVER raw queue_hash."
+    },
+    "stage2IdempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+      "description": "Stage-2 principal-scoped broker/meta-RPC idempotency_key. NEVER passed directly as gateway_calls.request_id."
+    },
+    "gatewayRequestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "description": "Gateway gateway_calls.request_id format (derived deterministically from Stage-2 idempotency_key via domain-separated SHA-256 mapping)."
+    },
+    "isoTimestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "agentId": {
+      "type": "string",
+      "enum": ["chatgpt", "gemini"]
+    },
+    "roleId": {
+      "type": "string",
+      "enum": ["peer", "owner"]
+    },
+    "toolCategory": {
+      "type": "string",
+      "enum": ["host_file", "host_terminal", "desktop", "workspace", "code", "gne", "diagnostics", "legacy_owner"]
+    },
+    "jobStatus": {
+      "type": "string",
+      "enum": ["queued", "leased", "completed", "failed", "cancelled", "expired", "unknown"]
+    },
+    "relativeArtifactPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*\\.\\.)(?!.*\\\\)[A-Za-z0-9_./-]+$"
+    },
+    "callerArtifactInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "size_bytes"],
+      "description": "Caller-supplied artifact reference. bytes_verified_by_trusted_source is FORBIDDEN on input and may only be set to true by trusted byte hashing.",
+      "properties": {
+        "path": { "$ref": "#/$defs/relativeArtifactPath" },
+        "sha256": { "$ref": "#/$defs/sha256Lower" },
+        "size_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "recordedArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "size_bytes", "bytes_verified_by_trusted_source"],
+      "properties": {
+        "path": { "$ref": "#/$defs/relativeArtifactPath" },
+        "sha256": { "$ref": "#/$defs/sha256Lower" },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "bytes_verified_by_trusted_source": { "type": "boolean" }
+      }
+    },
+    "correlationEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]{1,128}$" },
+        "root_task_id": { "$ref": "#/$defs/hex32" },
+        "parent_task_id": { "oneOf": [{ "$ref": "#/$defs/hex32" }, { "type": "null" }] },
+        "hop_count": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "max_hops": { "type": "integer", "minimum": 1, "maximum": 8 }
+      }
+    },
+    "gw_status_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "gw_catalog_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "category": { "$ref": "#/$defs/toolCategory" },
+        "query": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "include_schemas": { "type": "boolean" },
+        "include_denied_summary": { "type": "boolean" }
+      }
+    },
+    "gw_call_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "arguments", "idempotency_key"],
+      "properties": {
+        "tool_name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "arguments": { "type": "object", "additionalProperties": true },
+        "idempotency_key": { "$ref": "#/$defs/stage2IdempotencyKey" },
+        "correlation": { "$ref": "#/$defs/correlationEnvelope" }
+      }
+    },
+    "gw_job_status_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job_id"],
+      "properties": {
+        "job_id": { "$ref": "#/$defs/uuidV4" }
+      }
+    },
+    "gw_job_cancel_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job_id"],
+      "properties": {
+        "job_id": { "$ref": "#/$defs/uuidV4" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    }
+  }
+}

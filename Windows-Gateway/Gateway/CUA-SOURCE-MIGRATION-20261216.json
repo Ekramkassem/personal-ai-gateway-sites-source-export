@@ -1,0 +1,37 @@
+﻿{
+    "pinned_files":  [
+                         "approved_desktop.py",
+                         "code_collaboration.py",
+                         "coordination.py",
+                         "cua_desktop_adapter.py",
+                         "desktop_actions.py",
+                         "execution_queue.py",
+                         "local_tasks.py",
+                         "owner_policy.py",
+                         "reliable_execution.py",
+                         "remote_desktop_jobs_candidate.py",
+                         "remote_probe_agent_v8_gemini_candidate.py",
+                         "remote_unified_operations_v8_gemini_candidate.py",
+                         "workflow.py"
+                     ],
+    "source":  "AI-Workspace/Gateway",
+    "tests":  [
+                  "test_cua_chatgpt_dispatch_order.py",
+                  "test_cua_gemini_dispatch_order.py"
+              ],
+    "owner_manifest_sha256":  "71d47550726cd9d576235ec39e49a766ce7b27d442595a4ba7c7971822f5e6dd",
+    "date":  "2026-12-16",
+    "backup":  "C:\\Users\\YOSIF\\.t3\\worktrees\\Gateway\\agenttaskbroker-integration-20261216\\Gateway\\Backups\\pre-CUA-migration-20261216",
+    "dispatcher_dependency_hashes":  {
+                                         "provider_exchange.py":  "b8d9a814a306bfe805742ffaf8e9e74160f128ee66b6e1192ab560eaf0edc9c9",
+                                         "remote_gemini_queue_candidate.py":  "17e5b4bab3612411b6de3b72a5d7df6db1918dade6a08f2ec145427a6c222d7f",
+                                         "remote_gateway_catalog_candidate.py":  "edf1f2dbf155afc7d5894fca33669b09b17d77373aa4376ed2390baaddd44fc6",
+                                         "provider_manager.py":  "6c42d03482e9bc4dc74ac7dcccb3703f526e1bfa6aa84ec698bafbc6b53c08f6",
+                                         "remote_host_access_v8_candidate.py":  "4acc5a1868ed23df8621955a2bb19c6ced9a43dea5224ee8276443d23234b2fb",
+                                         "gemini_queue_local.py":  "456fba75726792f496ee9cd41a91f95dbc55f1e1e285c39c8da501bd5fc9c53b",
+                                         "remote_operations.py":  "9d406836e7c9bce96dacde35876fed18b5f45c50af4a184e2835b9c6c837c354"
+                                     },
+    "actual_cua_driver":  true,
+    "gemini_window_seen_read_only":  true,
+    "live_model_prompt_sent":  false
+}

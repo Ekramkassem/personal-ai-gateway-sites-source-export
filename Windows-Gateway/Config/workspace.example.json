@@ -1,0 +1,7 @@
+{
+  "migration": "2026-12-12",
+  "source_retained": true,
+  "canonical": "Gateway/gateway_v13.py",
+  "runtime": "%LOCALAPPDATA%/BRAIN-MCP/toolkit",
+  "copied_test_records": 7
+}

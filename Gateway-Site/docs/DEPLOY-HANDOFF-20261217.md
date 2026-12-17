@@ -5,6 +5,7 @@ Branch: gateway-cloudflare-migration-20261217
 Deploy only Gateway-Site/. Preserve the existing Gemini-Site/ Worker and its D1 unchanged.
 
 The Windows runtime remains separate on local branch gateway-release-integration-20261217 at HEAD 640d675dddc6257307a94d8532f318842e331fb6 (which includes integration commit c946a26938364faf0e91e88e0c7282b281b7fc98). Do not replace it during the Cloudflare Site cutover.
+Its source is now included in the repository at Windows-Gateway/; that package adds the already-tested Terminal hardlink fix and source-pin manifest without replacing the local runtime.
 
 1. Inspect Gateway-Site/README.md and wrangler.jsonc.
 2. Create a dedicated Gateway D1 and OAuth KV namespace; replace the placeholder IDs.

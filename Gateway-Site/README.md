@@ -73,4 +73,4 @@ wrangler deploy --dry-run requires the D1 and KV IDs to be replaced first. The f
 - Existing ChatGPT Gateway Site project: appgprj_6b1f188962548191994229752edfc476.
 - Existing Gateway Site source included here: 78 tools plus 5 additive Meta-RPC proxy tools (83 expected).
 - Existing Gemini Connector source remains under ../Gemini-Site/; it is not rebuilt or redeployed by this Worker.
-- The local Windows runtime is preserved separately on branch gateway-release-integration-20261217 at HEAD 640d675dddc6257307a94d8532f318842e331fb6; integration commit c946a26938364faf0e91e88e0c7282b281b7fc98 is an ancestor. It is not included in this Cloudflare Worker package and remains unchanged by the Site migration.
+- The Windows Gateway source is exported separately in ../Windows-Gateway/ from branch gateway-release-integration-20261217 at HEAD 640d675dddc6257307a94d8532f318842e331fb6, including the post-release Terminal hardlink fix and current terminal source-pin manifest. The Windows runtime remains separate from this Cloudflare Worker.

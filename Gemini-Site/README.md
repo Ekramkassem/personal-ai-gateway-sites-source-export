@@ -1,59 +1,82 @@
-# Gemini Connector — Cloudflare source export
+# Gemini Connector — deployed Cloudflare Worker source
 
-## Cloudflare account and D1 target
-- Account ID: `756836693310cf60123fea7f81b5cc16`.
-- Worker name: `gemini-task-connector`.
-- Workers subdomain: `sharmayoussef.workers.dev`.
-- D1 database name: `gemini-task-connector`.
-- D1 database ID: `4386a898-12da-458e-b8f8-6cb989e804f9`.
-- Dashboard inspection confirmed the database was newly created and empty; GitHub Actions run 50049513668 subsequently applied all five remote D1 migrations successfully on 2026-12-17.
+## Production status
 
-## Worker entrypoint and runtime
-- Wrangler config: `wrangler.jsonc`.
-- Entrypoint: `worker.mjs`, a default-only wrapper of `dist/server/index.js` that preserves the original named exports for tests without exposing them as Worker entrypoints.
-- All relative Worker imports are included.
-- No build step or external npm runtime dependency is required.
-- D1 binding: `DB`.
-- Worker secret: `BRIDGE_KEY`.
-- `nodejs_compat` is explicitly enabled.
+- Cloudflare account ID: 756836693310cf60123fea7f81b5cc16.
+- Worker: gemini-task-connector.
+- Production URL: https://gemini-task-connector.sharmayoussef.workers.dev
+- D1 database: gemini-task-connector.
+- D1 database ID: 4386a898-12da-458e-b8f8-6cb989e804f9.
+- Worker version deployed by GitHub Actions run 50065722183: 46254210-9b94-4704-9fa7-27fdd49e36fa.
+- Deployed source commit: 6f27058809f876ed0dbfed9bf054fe47a71ac4e3.
+- Deployment run completed successfully on 2026-12-17. The workflow checked both required secrets without printing their values, ran the unified MCP regression suite, completed the Wrangler dry run, uploaded the existing BRIDGE_KEY as a Worker secret, and deployed the Worker.
 
-## D1 migration chain
-The complete fresh-database migration chain is included:
-- `dist/.openai/drizzle/0000_provider.sql` — SHA-256 `65d002ac0f419a99c425d3a2441f7cefbe5da3389717d3b6a2f28f99a5e50c91`.
-- `dist/.openai/drizzle/0001_owner_queue.sql` — SHA-256 `177e32723a54c368cd5b025e649cc89b7c89bb7eda645d4dc3a19ade2b8ce2cf`.
-- `dist/.openai/drizzle/0002_gateway_calls.sql` — SHA-256 `e813a05c9551475880108efb06462e8c78b2bf9b4cda0d092a86b56cb3edded5`.
-- `dist/.openai/drizzle/0003_agent_task_broker.sql` — SHA-256 `22579539d352ec726330017b2ecfdb626638aadd981ad76fc19cf3fe5e6eef2a`.
-- `dist/.openai/drizzle/0004_agent_task_broker_backfill.sql` — SHA-256 `a33ea63732260a217a96a1e25a6ca476cee3e3ceba7326ee0434f09f855fc942`.
-- `dist/.openai/drizzle/meta/_journal.json` — SHA-256 `fcd63f4967132511e20b3fe3cf8e82a7b3e3ff9498f996de704aebbf398e3ed6`.
+Do not rotate BRIDGE_KEY or the Windows DPAPI-stored bridge key as part of the separate ChatGPT Gateway migration.
 
-The migration directory is configured in `wrangler.jsonc`. Cloudflare D1 supports the configured `migrations_dir` field and Wrangler applies pending migrations in numeric order.
+## MCP routes
 
-Historical local validation:
-- Isolated local Miniflare D1 verification (2026-12-16): migrations 0000–0004 applied 5/5; Connector D1 + Worker v3 Node tests passed 68/68.
-- AgentTaskBroker in-memory integration fixture: 1/1 passed.
-- The uploaded base migrations were also independently applied to an in-memory SQLite database.
-These are local tests, not production D1 verification.
+The Worker retains both MCP interfaces:
 
-## GitHub Actions setup
-Add these GitHub repository Actions secrets under Settings → Secrets and variables → Actions:
+- Legacy route: /gemini/q/{capability}/mcp — exposes all 91 original tools.
+- Unified route: /gemini/u/{capability}/mcp — exposes one tool named gateway.
 
-1. `CLOUDFLARE_API_TOKEN` — account-scoped Cloudflare API token with:
-   - Account: `Account Settings Read`
-   - Account: `Workers Scripts Write`
-   - Account: `D1 Write`
-2. `BRIDGE_KEY` — the **existing shared bridge key** used by the currently connected Windows Provider Bridge. Do not generate a replacement for this migration and do not commit or paste the value into source code.
+The unified gateway tool accepts:
+- operation=catalog to discover the existing 91 operations and their input schemas.
+- operation=<original_tool_name> to dispatch through the existing Gateway handler with the original arguments.
 
-The account ID and D1 database ID are already stored in `wrangler.jsonc`; no separate `CLOUDFLARE_ACCOUNT_ID` GitHub secret is needed.
+The unified route does not bypass the existing private queue capability. Unknown operations and direct legacy tool names are rejected. The old 91-tool route remains available for rollback and compatibility.
 
-## Controlled operations
-- `.github/workflows/migrate-gemini-d1.yml`: manual-only. Requires selecting `APPLY_MIGRATIONS`; it first lists pending remote migrations, then applies them to the configured new D1 database.
-- `.github/workflows/deploy-gemini-worker.yml`: manual-only. Requires entering `DEPLOY`; it checks the required secrets without printing them, performs a dry-run bundle check, then deploys the Worker and installs `BRIDGE_KEY` from GitHub Actions Secrets.
+## Unified MCP deployment verification
 
-Do not run the migration workflow against any database other than the newly created empty `gemini-task-connector` database. The migration workflow does not export or import production data. The existing ChatGPT Sites database and its owner-queue capability/data remain separate and unchanged.
+GitHub Actions deployment run 50065722183 completed successfully from commit 6f27058809f876ed0dbfed9bf054fe47a71ac4e3.
 
-## Current boundary
-- All five Cloudflare D1 migrations were applied successfully in run 50049513668. No historical task/queue data has been imported.
-- No Cloudflare Worker has been deployed yet.
-- No Worker secret has been configured yet.
-- No production Site, Windows DPAPI state, or existing Gemini connection has been changed.
-- This repository contains the Gemini Connector source export, not the separate complete Gateway Site source.
+All five unified MCP regression tests passed:
+1. Unified endpoint exposes one tool while the original queue route retains all 91.
+2. Unified catalog discovers all 91 operations and matching schemas.
+3. Unified dispatcher routes through the existing Gateway handler.
+4. Direct legacy tool names and unknown operations are rejected.
+5. The existing private queue capability is still required.
+
+The workflow also completed Wrangler dry-run and production deployment. Cloudflare reported Worker version ID 46254210-9b94-4704-9fa7-27fdd49e36fa.
+
+## D1 migration state
+
+The full fresh-database migration chain is included:
+
+- 0000_provider.sql
+- 0001_owner_queue.sql
+- 0002_gateway_calls.sql
+- 0003_agent_task_broker.sql
+- 0004_agent_task_broker_backfill.sql
+
+The initial migration workflow run 50049513668 succeeded. Follow-up read-only migration audits 50073491880 and 50074676208 completed successfully. The latest audit found no migrations pending, verified all five AgentTaskBroker tables, and inspected current task states without mutation.
+
+The D1 migration ledger reports all five migrations applied. The Worker and D1 are separate from the ChatGPT Gateway Site's future Cloudflare database.
+
+## GitHub Actions workflows
+
+- .github/workflows/migrate-gemini-d1.yml — manual-only migration workflow. It inspects the remote migration ledger before applying anything.
+- .github/workflows/deploy-gemini-worker.yml — manual-only deployment workflow. It checks CLOUDFLARE_API_TOKEN and BRIDGE_KEY without printing them, runs the unified MCP tests and dry-run, uploads BRIDGE_KEY as a Worker secret, then deploys.
+
+Secrets are managed through GitHub Actions and Cloudflare. Their values are not stored in this repository.
+
+## Windows Provider Bridge and Terminal
+
+The existing Windows Provider Bridge remains connected to this Worker. The current Windows Gateway source and its post-release Terminal hardlink fix are exported separately in ../Windows-Gateway/.
+
+Gemini Desktop completed the actual Terminal regression through the Gemini Task Connector:
+- Job: 20261217140500000000000000000001
+- State: completed
+- Exit code: 0
+- stderr: empty
+- stdout marker: GEMINI_CONNECTOR_TERMINAL_HARDLINK_FIX_OK
+
+The DPAPI state, bridge key, queue capability URL, local root grants, and runtime databases are not included in this source export.
+
+## Separation from ChatGPT Gateway
+
+Gemini-Site is already deployed and must remain unchanged while the ChatGPT Gateway moves separately.
+
+Gateway-Site/ is the separate ChatGPT-facing Cloudflare Worker candidate. It requires its own D1 database and OAuth KV namespace, migration of the old Gateway Site's device/job state, and live OAuth verification of both /mcp and /clone/mcp before its Meta-RPC proxy gate is opened.
+
+Never reuse this Gemini D1 database for Gateway-Site.

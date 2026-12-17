@@ -1,0 +1,1087 @@
+﻿{
+    "schema_version":  "1",
+    "package":  "Windows-Gateway",
+    "created_utc":  "2026-12-17T15:17:34.0734675Z",
+    "source_repository":  "local AI-Workspace Gateway",
+    "source_branch":  "gateway-release-integration-20261217",
+    "source_commit":  "640d675dddc6257307a94d8532f318842e331fb6",
+    "integration_commit":  "c946a26938364faf0e91e88e0c7282b281b7fc98",
+    "overlay":  {
+                    "Gateway/code_collaboration.py":  "55def80d9e0f76ff699500a9a5ae57c280f1aae93a3b8088724a68454797782c",
+                    "Gateway/code_collaboration_test.py":  "3d463ad8a9d8bfc1bde980d9944d9ab29ab379da141d86ed7228c3bb0cdc5317",
+                    "Gateway/gne/test_ledger.py":  "968e2e3692998a75f4c2c552b8efee3fcbaf4a629e4a8ac3d8632ac7f3c27a75",
+                    "Logs/terminal-owner-v1.json":  "0c6559de87702501f9b53debdfea6715537774d9a88cf64cb4c37becb7a14668"
+                },
+    "verification":  {
+                         "gateway_aggregate":  "306/306 on release checkpoint before terminal overlay",
+                         "focused_agenttaskbroker_gne":  "47/47 on release checkpoint",
+                         "gne_broker_discovery":  "164 passed, 1 skipped on release checkpoint",
+                         "gateway_v13_fastmcp_tools":  97,
+                         "gne_canonical_tools":  19,
+                         "code_collaboration_after_overlay":  "18/18",
+                         "code_collaboration_plus_gne_ledger":  "24/24",
+                         "gemini_terminal_regression":  "completed; exit code 0; actual Gemini Task Connector"
+                     },
+    "runtime_secrets_and_state_excluded":  [
+                                               "DPAPI blobs",
+                                               "BRIDGE_KEY",
+                                               "Gemini queue capability",
+                                               "Cloudflare API token",
+                                               "GitHub OAuth client secret",
+                                               "SQLite runtime databases",
+                                               "local root-grant JSON",
+                                               "installed Python executable"
+                                           ],
+    "files":  [
+                  {
+                      "path":  ".gitignore",
+                      "size_bytes":  133,
+                      "sha256":  "cd37d25f7724839bd58745396371c60698b27619ebe4db6ff4530613fee6bbe0"
+                  },
+                  {
+                      "path":  "Config/workspace.example.json",
+                      "size_bytes":  182,
+                      "sha256":  "74310c7f60450a52dd56b6abf462f1ec08e04f5405ad0c8f7b5a41f97b912869"
+                  },
+                  {
+                      "path":  "Gateway/advanced_workspace.py",
+                      "size_bytes":  11518,
+                      "sha256":  "5edad9f6339a4eb0ccbb8dd9e7089bf33e44420fe6656622ccfee94bab33bcad"
+                  },
+                  {
+                      "path":  "Gateway/advanced_workspace_mcp.py",
+                      "size_bytes":  4447,
+                      "sha256":  "e94342d5ec998f0bf8d40b7b5e0f5d77cbe7202c3ee0fbff17b8061542c18d5f"
+                  },
+                  {
+                      "path":  "Gateway/agent_loop.py",
+                      "size_bytes":  2248,
+                      "sha256":  "bd8e224c2e5fea349ef9a50397dd6adf38022c630c77cfd0bcbed53d581a0c4d"
+                  },
+                  {
+                      "path":  "Gateway/agent_loop_test.py",
+                      "size_bytes":  5399,
+                      "sha256":  "bce32d8c45d22d542ef4605a66d5c0978a662c0f9a24c9fbf7eab8be73930ead"
+                  },
+                  {
+                      "path":  "Gateway/approved_desktop.py",
+                      "size_bytes":  6966,
+                      "sha256":  "a5ec79433e167272f66b9c19490780372bfaf28b9c8cc5db8109d16edf4ee428"
+                  },
+                  {
+                      "path":  "Gateway/brain_gateway_pilot.py",
+                      "size_bytes":  4314,
+                      "sha256":  "42a8a9201cff17b569df18db1a5a3ae64a2f110e83447fd244c9db325cb0edec"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/__init__.py",
+                      "size_bytes":  1579,
+                      "sha256":  "abdca968d9be0f924515b286d0d5bd25464f27d7efaa37dd24c983657132faa8"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/adapter.py",
+                      "size_bytes":  17351,
+                      "sha256":  "8675a865e1246f014552fc3545022ad62037e4bea1efd61ad670c7eb35409bc3"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/ARCHITECTURE_ROUTING_NOTE.md",
+                      "size_bytes":  1890,
+                      "sha256":  "ddd5498332f2995c73a08928b8eb48ad350a9ab8b9a0a2c9d52862fdeef442c6"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/canonical_v2.schema.json",
+                      "size_bytes":  3522,
+                      "sha256":  "35a12f94c4a2c32041d5da95f491487671020e52ffcc6d1e5d5c5d14d25257bf"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/capability_registry.py",
+                      "size_bytes":  8158,
+                      "sha256":  "e58a01b0d256ae5c801f0d17d6302fe48b169684b1c259a3130d75c1fe25b1d6"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/COMPATIBILITY_MATRIX.md",
+                      "size_bytes":  6052,
+                      "sha256":  "48f9515f6b20cfd3ecdf663cda8e56ad0c2b2cbbbb63c67d36ae741e3b786ad7"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/contract.py",
+                      "size_bytes":  6364,
+                      "sha256":  "25ee9d6f57b5ed28e2f672091157cfd5470e4d45d102b2016b85ec2861a81c8f"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/GNE_DISPATCH_PATCH_NOTE.md",
+                      "size_bytes":  1259,
+                      "sha256":  "ea014199c2a734c6481c6e9f8bede76adb7071c5b055256aa17fbde70e707350"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/gne_dispatch_run_id.patch",
+                      "size_bytes":  562,
+                      "sha256":  "7b301783a8f3644ac099b2c804b1992598a5b8308e95fa8015e49bc625f5b645"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/gw_call_adapter.py",
+                      "size_bytes":  32862,
+                      "sha256":  "d286470c5c2a0e5829b783985f80a2edb3b163d3ccd6107773515b80af4ed8d4"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/http_bridge.py",
+                      "size_bytes":  10011,
+                      "sha256":  "ab60a4e8aac08ee22f3490006a589723ca96155a39d26108f44baa068f20b7aa"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/INTEGRATION_BOUNDARY_PACKAGE.md",
+                      "size_bytes":  3277,
+                      "sha256":  "abd057b61d694b1e0fbc6cbd673a9907cffd6f570708ec2a05824b664fde6aa8"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/META_RPC_GNE_ALIGNMENT_REPORT.md",
+                      "size_bytes":  8104,
+                      "sha256":  "6bb0075c4ad1d3f8079cd1e4ece4ac7b151f54252d6583e17d3d0e48c07ede7a"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/normalization.py",
+                      "size_bytes":  8503,
+                      "sha256":  "94069f21f77dde39b2d4e79f0a5ef104bb13aaee6cf59751c38c4114e12a3405"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/test_acceptance_conformance.py",
+                      "size_bytes":  9174,
+                      "sha256":  "cb7792b61992c16f33e9c35f3c3f913ad3e6d6edf59c1954d1c18a8b52d5e004"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/test_broker_gne_adapter.py",
+                      "size_bytes":  19711,
+                      "sha256":  "b9472b35bbefcc022bf383ea451dde9a97277f8e1ec708f1ae708afc245db5a3"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/test_capability_registry.py",
+                      "size_bytes":  5554,
+                      "sha256":  "6d639159cc677e7aa85b2ce3557463b829b331287d1f1477a9d1fd2e955fb97f"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/test_gne_dispatch_patch.py",
+                      "size_bytes":  2142,
+                      "sha256":  "d8d701d06902bd1165fbf0ec73d05347fd15b7eec00af4442551636c926be3fb"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/test_gw_call_adapter.py",
+                      "size_bytes":  29583,
+                      "sha256":  "5617b28ef51e10808fdad6f0a85bf933b5a77af102b0dadfd8e6a4a5b5adb1b8"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/test_http_bridge.py",
+                      "size_bytes":  10257,
+                      "sha256":  "5cbfa2bac2fc328512321a0cb2e248445d3e48036bc96e046c14fac3da11a7c3"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/test_integration_boundary.py",
+                      "size_bytes":  14781,
+                      "sha256":  "c04823c3693b0a32037381644a460b7d7513eeaf7f71b79bd60e98a5ede96358"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/test_real_gne_e2e.py",
+                      "size_bytes":  6672,
+                      "sha256":  "cd0f5ed580663041ed2086be4ddca5efbfa9be2ddd3cf6290e2fd4478208dbf8"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/test_worker_bridge.py",
+                      "size_bytes":  23121,
+                      "sha256":  "f8c71a39d3e043dc9e68405eaff2a131ad7ea892ea55f95f0446a5e4934be0f5"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/test_worker_bridge_principal_bindings.py",
+                      "size_bytes":  2098,
+                      "sha256":  "7cbe204742e0c111b70989c82c4271caf03bea4706b22a2efca9b5bb5a832936"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/worker_bridge.py",
+                      "size_bytes":  30809,
+                      "sha256":  "af87489806875a254e5602d9094ceeb68b24d3fa9973e81b16dc17116c5f21e3"
+                  },
+                  {
+                      "path":  "Gateway/broker_gne_adapter/WORKER-BRIDGE-STATUS.md",
+                      "size_bytes":  2828,
+                      "sha256":  "5d4213680591f8a9e7b6b8c7cb9848f4cf8cdf9cff824999dbad339acee024ab"
+                  },
+                  {
+                      "path":  "Gateway/browser_gateway.py",
+                      "size_bytes":  1382,
+                      "sha256":  "9b06aaee674709937d0c86c0f61db451cffbc5beca5acf301f1a423fa6b9087c"
+                  },
+                  {
+                      "path":  "Gateway/browser_process_guard.py",
+                      "size_bytes":  5120,
+                      "sha256":  "4713b3428514454fc495d20fbda388a6c7ca7c56d8947310ca2f9c2a4024f60b"
+                  },
+                  {
+                      "path":  "Gateway/browser_session.cjs",
+                      "size_bytes":  6004,
+                      "sha256":  "9f14f514bebfffc3d6eb827e10cec307595d23d31c796c4f842a59080bfb262b"
+                  },
+                  {
+                      "path":  "Gateway/browser_session_test.cjs",
+                      "size_bytes":  1441,
+                      "sha256":  "43b1657bf452da20233aa7b3fdf17b339de637513b5699304126a1096386b625"
+                  },
+                  {
+                      "path":  "Gateway/code_collaboration.py",
+                      "size_bytes":  10473,
+                      "sha256":  "55def80d9e0f76ff699500a9a5ae57c280f1aae93a3b8088724a68454797782c"
+                  },
+                  {
+                      "path":  "Gateway/code_collaboration_mcp.py",
+                      "size_bytes":  2566,
+                      "sha256":  "dde8107ae57791fe17ed6adff71ce0a7d4ce5cea5f1f29b817a86f2cfd0ddd3d"
+                  },
+                  {
+                      "path":  "Gateway/code_collaboration_test.py",
+                      "size_bytes":  5593,
+                      "sha256":  "3d463ad8a9d8bfc1bde980d9944d9ab29ab379da141d86ed7228c3bb0cdc5317"
+                  },
+                  {
+                      "path":  "Gateway/codex_account_usage.py",
+                      "size_bytes":  7585,
+                      "sha256":  "60f9d4ee18620070a35bbbbb970ba6fed036242172395c2e9cfbdaff951f92f8"
+                  },
+                  {
+                      "path":  "Gateway/codex_usage.py",
+                      "size_bytes":  18258,
+                      "sha256":  "98e692c64881c9093ee0d58ec182f41a15d96e9b0568fb554026e9ac2f930703"
+                  },
+                  {
+                      "path":  "Gateway/codex_usage_test.py",
+                      "size_bytes":  7618,
+                      "sha256":  "c38128b9dab8841567d1bb031e973268a5ee9cc0ba48fa80f52500192f8306a0"
+                  },
+                  {
+                      "path":  "Gateway/completion_notify.py",
+                      "size_bytes":  6806,
+                      "sha256":  "f7c673af75921075e021894e932915bca114b1b7b547a2bd25fe8ce6dfe26db7"
+                  },
+                  {
+                      "path":  "Gateway/completion_notify_real_test.py",
+                      "size_bytes":  1529,
+                      "sha256":  "b19094a72c6465127100cfb111012e352be7f6346867223210f860f0552a5dda"
+                  },
+                  {
+                      "path":  "Gateway/completion_notify_test.py",
+                      "size_bytes":  4291,
+                      "sha256":  "3a30874458d8d06f99650bbdf86855b3dfb58c76436ab4bf13e33dc5d01eac54"
+                  },
+                  {
+                      "path":  "Gateway/completion_notify_verify.py",
+                      "size_bytes":  3270,
+                      "sha256":  "59d960fb938df3c0f2e6061dd2ccd1621d39257606021ab15a86f61dfae1cf6c"
+                  },
+                  {
+                      "path":  "Gateway/computer_fixture.ps1",
+                      "size_bytes":  723,
+                      "sha256":  "a76039aabdfe9128acec0a9e94266ffe27961f2ed8eec4dd3096cfdcf28e0e5b"
+                  },
+                  {
+                      "path":  "Gateway/computer_use.py",
+                      "size_bytes":  2609,
+                      "sha256":  "7f9f5636906003ee859ee3db329f2af5b7340d84ef6fbc17a8d14e9e0411f8d4"
+                  },
+                  {
+                      "path":  "Gateway/coordination.py",
+                      "size_bytes":  5988,
+                      "sha256":  "9ddf62887bc5fe325ea4ff4e99464ce1bf6787e16e8d5140c5cdea1ff5caa6d8"
+                  },
+                  {
+                      "path":  "Gateway/coordination_test.py",
+                      "size_bytes":  9187,
+                      "sha256":  "88bf8593ebd721f6909e0f553a3539f803dd1843c004db7e4182b97431e33de6"
+                  },
+                  {
+                      "path":  "Gateway/cua_desktop_adapter.py",
+                      "size_bytes":  25676,
+                      "sha256":  "18e2114fdabcb2c2b893639ddba908a121b2a5f85cdc6bd049dbca0b3427c2c1"
+                  },
+                  {
+                      "path":  "Gateway/CUA-SOURCE-MIGRATION-20261216.json",
+                      "size_bytes":  2382,
+                      "sha256":  "f03ecb4a35689474fd083447ee4d1660b25f698517334e3cae1c6acac8942d50"
+                  },
+                  {
+                      "path":  "Gateway/dashboard.py",
+                      "size_bytes":  12425,
+                      "sha256":  "6e3dd0c045e52a354864b586a4ae5f35ac4e828d452a2f683d2c8ff60b2b11a1"
+                  },
+                  {
+                      "path":  "Gateway/dashboard_test.py",
+                      "size_bytes":  4552,
+                      "sha256":  "f207abf31f9aed64b2f4958f15962741ab2b1bdaf31068d840b25d8fb5fe3c55"
+                  },
+                  {
+                      "path":  "Gateway/dashboard_verify.py",
+                      "size_bytes":  3874,
+                      "sha256":  "1cd0ed7293b0cc96337c1cf52a96542d2cc6ab028e0ea80d6da9a6f5e6621e49"
+                  },
+                  {
+                      "path":  "Gateway/desktop_actions.py",
+                      "size_bytes":  22907,
+                      "sha256":  "705cc38c0a8511a71db38b9824e960bc0ffec7a1340ed8d02ff942c1982c7584"
+                  },
+                  {
+                      "path":  "Gateway/desktop_fixture.ps1",
+                      "size_bytes":  1853,
+                      "sha256":  "30fb1978c40d34c5f53a4b18ba8a2e59b490093ad38eab48a425920a49233afb"
+                  },
+                  {
+                      "path":  "Gateway/dispatch_connector_proof.py",
+                      "size_bytes":  5780,
+                      "sha256":  "589051ee2e6030861c6a9328f915a0074a36924bd93ee974c10e006a770dbd31"
+                  },
+                  {
+                      "path":  "Gateway/dispatch_journal.py",
+                      "size_bytes":  8686,
+                      "sha256":  "49fe11c0f8c082e83f1bccdfbdb0c223e0059c37c9b4d636f27e3c30332ea1cd"
+                  },
+                  {
+                      "path":  "Gateway/dispatch_journal_test.py",
+                      "size_bytes":  5460,
+                      "sha256":  "149e485e826de322e485849f0495d1300ccfe89bb01d627c546d95c33385d982"
+                  },
+                  {
+                      "path":  "Gateway/execution_queue.py",
+                      "size_bytes":  5337,
+                      "sha256":  "71d2ec095746aa83a63b827b18954c7e778481a3019fe0e1d1a34b2c5963d56b"
+                  },
+                  {
+                      "path":  "Gateway/gateway.py",
+                      "size_bytes":  6210,
+                      "sha256":  "de2f516d8a52ab6ffbbfde3fef423aa406b97634e4a2e8223cea50bc961d8a1e"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v10.py",
+                      "size_bytes":  3264,
+                      "sha256":  "907caf5c13130c0e596a083086835ff8db17c57a63ea830787f4e6c3581d7972"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v11.py",
+                      "size_bytes":  780,
+                      "sha256":  "6d9ab9c573f74e9b4ab28eb54dd4c49fc4d3c091fe738dc4d4c3bc2e56991029"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v12.py",
+                      "size_bytes":  2799,
+                      "sha256":  "3d37b8e6e493260669d24e066359f0de095e147727383363f5e2010b7744cacf"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v13.py",
+                      "size_bytes":  953,
+                      "sha256":  "d405612e1b3f5faae4b997b8672c714b506d1030d84674a3720e276ecf21e167"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v2.py",
+                      "size_bytes":  4758,
+                      "sha256":  "9d33b75d621bc8b51915bd8cf7ad30c1cd4b94d2de51b8429a50e61de2279306"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v3.py",
+                      "size_bytes":  5629,
+                      "sha256":  "f88e0734827a3bbf9c39c7a07169661a96bb058b29b536d39c7e1e423627cbde"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v4.py",
+                      "size_bytes":  2525,
+                      "sha256":  "7a4c5a0fef9d427ecf95d9e9daec8247cf5756bf1a5309c2d2d435f728de5a49"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v5.py",
+                      "size_bytes":  2583,
+                      "sha256":  "e2b16e8f0a56548dcec81775c7711f95b3139add21eda934972ebbd578bf1153"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v6.py",
+                      "size_bytes":  1923,
+                      "sha256":  "3e205cb66afbe8510e4390b5918292e84b37a4a5201f235ad179eda35ad08493"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v7.py",
+                      "size_bytes":  5538,
+                      "sha256":  "5af62a245536ac703ae907c84d35fd28315660a0ef869b5d3323e2b77f1cc3ac"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v8.py",
+                      "size_bytes":  6748,
+                      "sha256":  "499ba1be92a625a251a273dcac528ec3e2ad353eeb9e1d941d568641afaa1f5b"
+                  },
+                  {
+                      "path":  "Gateway/gateway_v9.py",
+                      "size_bytes":  2618,
+                      "sha256":  "8450674693b8deae1b026767ee6ef620053f2370b03df4cef76f052848d49032"
+                  },
+                  {
+                      "path":  "Gateway/gemini_queue_local.py",
+                      "size_bytes":  5314,
+                      "sha256":  "456fba75726792f496ee9cd41a91f95dbc55f1e1e285c39c8da501bd5fc9c53b"
+                  },
+                  {
+                      "path":  "Gateway/Gemini-Gateway-AutoTrigger.ps1",
+                      "size_bytes":  18494,
+                      "sha256":  "4c53350535843e286463ce7fb892225ecf328a9f49c7ad426a3961e3a307b0ba"
+                  },
+                  {
+                      "path":  "Gateway/Gemini-Gateway-AutoTrigger.Tests.ps1",
+                      "size_bytes":  1302,
+                      "sha256":  "d89c379dd502d5725daeb6d53a5d240945109f2af9545790afef45126c7235e4"
+                  },
+                  {
+                      "path":  "Gateway/Gemini-Gateway-AutoTrigger-Repair-Plan.md",
+                      "size_bytes":  2643,
+                      "sha256":  "476becbc484961c8a0bcb9e1a9d6e44747ca7a8a7355dd967f0ff5098b4348c7"
+                  },
+                  {
+                      "path":  "Gateway/gne/__init__.py",
+                      "size_bytes":  1347,
+                      "sha256":  "f06c243ac856dc75d90519405d68ca27e29391dbe7c3660d8e581c7d3c8f7ea0"
+                  },
+                  {
+                      "path":  "Gateway/gne/conpty.py",
+                      "size_bytes":  32135,
+                      "sha256":  "37afc5fec71bf8881aa76022854b41345559d194f2068717b2464f51c5807563"
+                  },
+                  {
+                      "path":  "Gateway/gne/diagnostics.py",
+                      "size_bytes":  10921,
+                      "sha256":  "fb3a57cf4714b19aae5e0c2aacda99368c44e520699b943241bcc403ca92fa18"
+                  },
+                  {
+                      "path":  "Gateway/gne/diagnostics_test.py",
+                      "size_bytes":  1554,
+                      "sha256":  "943543fb8a8913bc7cb61b63e65443c1f7b738ec4e3789ecc52153876319e430"
+                  },
+                  {
+                      "path":  "Gateway/gne/dispatch.py",
+                      "size_bytes":  6341,
+                      "sha256":  "4f573d8ba79a7ac415a4240cf1d747d1a4f2551598bf5b690c809cde4e98606b"
+                  },
+                  {
+                      "path":  "Gateway/gne/edit.py",
+                      "size_bytes":  20002,
+                      "sha256":  "4dfed4383a041dc321c8ddc55d3cbe2cc8c7b48749a08d7bda49e6a97eb82217"
+                  },
+                  {
+                      "path":  "Gateway/gne/fastmcp_adapter.py",
+                      "size_bytes":  11255,
+                      "sha256":  "1dae858ec94f6a044a76623e3d0f7d39c55582cacc9a1e3d4c4d3e55e1985a20"
+                  },
+                  {
+                      "path":  "Gateway/gne/fs.py",
+                      "size_bytes":  46656,
+                      "sha256":  "e9ba106b6420ccf375cf632b0570a28f702ce3f195a8df068d39fd3f45bb6be2"
+                  },
+                  {
+                      "path":  "Gateway/gne/INTEGRATION_REPORT.md",
+                      "size_bytes":  6224,
+                      "sha256":  "1c25f6150a83898de872ae681cc2f160fe3beaae5c75595e323d5e87817f78df"
+                  },
+                  {
+                      "path":  "Gateway/gne/job_object.py",
+                      "size_bytes":  21546,
+                      "sha256":  "39b24d59b40315f47d2b8830b181d06a409fc2ab03ad225aec09e316070b0884"
+                  },
+                  {
+                      "path":  "Gateway/gne/ledger.py",
+                      "size_bytes":  38131,
+                      "sha256":  "d614db6ca1807b1b953f694037bd0aedf8832cb72e3420dba121763a896209be"
+                  },
+                  {
+                      "path":  "Gateway/gne/proc.py",
+                      "size_bytes":  33517,
+                      "sha256":  "618fe8954996038bd093973d407f4592b7bb5f7227a5c2d8c1000c71e923beba"
+                  },
+                  {
+                      "path":  "Gateway/gne/README.md",
+                      "size_bytes":  2866,
+                      "sha256":  "dee80a1b620fb532f856fbd9f80622ebab18ba6470cffc863c6cae6ac0a71def"
+                  },
+                  {
+                      "path":  "Gateway/gne/runtime.py",
+                      "size_bytes":  32136,
+                      "sha256":  "1b8e8a9a9429ca37a6049a3c3eae3d0e02cf963def13dde467792c6a92e4acf2"
+                  },
+                  {
+                      "path":  "Gateway/gne/search.py",
+                      "size_bytes":  37887,
+                      "sha256":  "a287e327f9abb82009e91bd8ffac58498e39f836b8bbae92c5b88fd26a9eebd7"
+                  },
+                  {
+                      "path":  "Gateway/gne/terminal.py",
+                      "size_bytes":  37946,
+                      "sha256":  "27ac314f9ac10c43b24f2f522774bb569da4078dd4a5c8d0b4f22bf8aa5da340"
+                  },
+                  {
+                      "path":  "Gateway/gne/test_conpty.py",
+                      "size_bytes":  8664,
+                      "sha256":  "4b17cb6baebac527c97431f0ec901497d1f9115ae08018821d0449214cf08e67"
+                  },
+                  {
+                      "path":  "Gateway/gne/test_edit.py",
+                      "size_bytes":  9485,
+                      "sha256":  "5565ceeb161886506de4a0f881e83ce0f507d5b212214533a8df9edaea9537a8"
+                  },
+                  {
+                      "path":  "Gateway/gne/test_fs.py",
+                      "size_bytes":  12438,
+                      "sha256":  "d09ca45c237642d26ca5ff2024a4bd491abdae54c84114058fea76859c7bee84"
+                  },
+                  {
+                      "path":  "Gateway/gne/test_job_object.py",
+                      "size_bytes":  7870,
+                      "sha256":  "47220db38d412dc0b21e577a937ef91c769d4515dc88a393c90b89c74211d48c"
+                  },
+                  {
+                      "path":  "Gateway/gne/test_ledger.py",
+                      "size_bytes":  6931,
+                      "sha256":  "968e2e3692998a75f4c2c552b8efee3fcbaf4a629e4a8ac3d8632ac7f3c27a75"
+                  },
+                  {
+                      "path":  "Gateway/gne/test_proc.py",
+                      "size_bytes":  8799,
+                      "sha256":  "52300fa4d72a87f68aba111ae02e2115424d83024ce52b49ce38c9311403583b"
+                  },
+                  {
+                      "path":  "Gateway/gne/test_runtime.py",
+                      "size_bytes":  12963,
+                      "sha256":  "a6e7a73991917029f7c745e4fb06aa6fcb29c9f2a4cd7de35163626137c75411"
+                  },
+                  {
+                      "path":  "Gateway/gne/test_search.py",
+                      "size_bytes":  10787,
+                      "sha256":  "5c96d6ad7cfbff1d21a25119e5ba7ca476d375a31c0fa18834d7314eb65dd2b2"
+                  },
+                  {
+                      "path":  "Gateway/gne/test_stage1_hardening.py",
+                      "size_bytes":  14594,
+                      "sha256":  "c901897c68b196465a2296584c6f264a653e34e7614544bf99fe9aa062d1599e"
+                  },
+                  {
+                      "path":  "Gateway/gne/test_terminal.py",
+                      "size_bytes":  14159,
+                      "sha256":  "f4ed9f2cd8f79517589e233ee5aca31a01008137c4530515f7287db750da78e5"
+                  },
+                  {
+                      "path":  "Gateway/gne_fastmcp_adapter_smoke_test.py",
+                      "size_bytes":  10954,
+                      "sha256":  "86d7e5b314d15baaa22cb06341a4a36487d68d2be0721c616c1442f79d4081a6"
+                  },
+                  {
+                      "path":  "Gateway/gne_mcp.py",
+                      "size_bytes":  5567,
+                      "sha256":  "cc6a32bf3f78bc453d70a35fb035025db90ed4ddb30ba2ede97b6af45dff3414"
+                  },
+                  {
+                      "path":  "Gateway/gne_mcp_smoke_test.py",
+                      "size_bytes":  7637,
+                      "sha256":  "18d14a80f80994c977fed71e4eae6efe15c39490e7e084229abf0f504a09f607"
+                  },
+                  {
+                      "path":  "Gateway/local_tasks.py",
+                      "size_bytes":  9886,
+                      "sha256":  "57f03aff655f9f4e23017b9d11e88a310f501c0c8b3fdbb7595a8f0c29974abf"
+                  },
+                  {
+                      "path":  "Gateway/local_tasks_test.py",
+                      "size_bytes":  3250,
+                      "sha256":  "27b0a1adf2c9e5737b92775ee388514eefee2beea5d3d93ef77f74679f8825af"
+                  },
+                  {
+                      "path":  "Gateway/maintenance.py",
+                      "size_bytes":  5492,
+                      "sha256":  "248e3b97c498023153adb836e0d7def688ad6a1d60d26b3b9ee8f374faeb11ae"
+                  },
+                  {
+                      "path":  "Gateway/maintenance_test.py",
+                      "size_bytes":  3746,
+                      "sha256":  "5dc2f9cefd1b7e435e56a734cd5cd11ad94c221d5c89bb2bfa3d17e27712d35b"
+                  },
+                  {
+                      "path":  "Gateway/managed_workspace.py",
+                      "size_bytes":  11441,
+                      "sha256":  "e93afe9aaeb3ca674fe096d499adbdf3419cd63dc0b13450a131d752cd2ea581"
+                  },
+                  {
+                      "path":  "Gateway/managed_workspace_test.py",
+                      "size_bytes":  2643,
+                      "sha256":  "ea6b5cc10c9411865e0a637cfacfbea7764a0b0b2ede14633ba666ae6eb49c26"
+                  },
+                  {
+                      "path":  "Gateway/model_router.py",
+                      "size_bytes":  2553,
+                      "sha256":  "e7b321ca706ec92803de99296574fd2b5b7b5e213071e5e76c46859de296d3bc"
+                  },
+                  {
+                      "path":  "Gateway/model_router_test.py",
+                      "size_bytes":  2366,
+                      "sha256":  "543899ed65b60906de0abf8dbe989adecdd1c15be798f58a750ea7063f8455be"
+                  },
+                  {
+                      "path":  "Gateway/MULTI-AGENT-CUA-INTEGRATION.md",
+                      "size_bytes":  8161,
+                      "sha256":  "f44a353e1eb9f3a4e90d72f0e9876fad0ad55f3296924d6a8f408ccace32fc5c"
+                  },
+                  {
+                      "path":  "Gateway/native_code_dispatch.py",
+                      "size_bytes":  9507,
+                      "sha256":  "f4852ceff705cd39fae82044e759316055e8caf57f9a21ed5cdb9c687e9102d4"
+                  },
+                  {
+                      "path":  "Gateway/native_code_dispatch_test.py",
+                      "size_bytes":  6059,
+                      "sha256":  "af0c24af440add59dc4a5e1083f26c43f3ad5ba57e469b49ac099520ad0112ef"
+                  },
+                  {
+                      "path":  "Gateway/native_code_jobs.py",
+                      "size_bytes":  12057,
+                      "sha256":  "2ce555896caf114189e9aff4323efbd5f58482546979b399da98d1a3bc94c778"
+                  },
+                  {
+                      "path":  "Gateway/native_code_jobs_mcp.py",
+                      "size_bytes":  2460,
+                      "sha256":  "a5b34ce3d689f6d7befc764ec7b12d433b02797e3e0240aebf3d8e3dc13c0209"
+                  },
+                  {
+                      "path":  "Gateway/native_code_jobs_test.py",
+                      "size_bytes":  5511,
+                      "sha256":  "6877a24cac615452a9efafb429e7764453b8a951d6d248cc0bb05c17f1489ab4"
+                  },
+                  {
+                      "path":  "Gateway/native_code_proposal.py",
+                      "size_bytes":  5834,
+                      "sha256":  "ab3365bbf3104a793c8289ca917c63804e2d3a84931b942aa3af61763ef13838"
+                  },
+                  {
+                      "path":  "Gateway/native_code_proposal_test.py",
+                      "size_bytes":  4083,
+                      "sha256":  "31dc0f4813e054040cd47642ad20a354c08f144fda82b24048098344aaf3055d"
+                  },
+                  {
+                      "path":  "Gateway/native_code_worker_control.py",
+                      "size_bytes":  2654,
+                      "sha256":  "b84884fa6e1d223135c6a7b152559b73fbabb4542da9cd2a75e0a202ad205295"
+                  },
+                  {
+                      "path":  "Gateway/native_code_worker_control_mcp.py",
+                      "size_bytes":  449,
+                      "sha256":  "9643e9556d70bb8f69dd347d5d5bc05bd5f53087547be95712d577a465d2d759"
+                  },
+                  {
+                      "path":  "Gateway/native_code_worker_control_test.py",
+                      "size_bytes":  2139,
+                      "sha256":  "847963d3ee8a04708c5ba2077d218299ce4059922bde96f17a10aba775738e2d"
+                  },
+                  {
+                      "path":  "Gateway/native_console.py",
+                      "size_bytes":  14117,
+                      "sha256":  "81f40cfa77cabeb47962a4ca55299f87f4d7795f932d51de4bb834660a4942c0"
+                  },
+                  {
+                      "path":  "Gateway/native_console_test.py",
+                      "size_bytes":  10161,
+                      "sha256":  "603951bf8f37e3e3a6f5e88aeec971a0b049f1149a8cd8cda5df993234701c32"
+                  },
+                  {
+                      "path":  "Gateway/native_console_verify.py",
+                      "size_bytes":  2153,
+                      "sha256":  "13a847dcb080e1cdaefa0585b17f8129f81964797e1a266a86d50b0bcecc219e"
+                  },
+                  {
+                      "path":  "Gateway/native_console_web.py",
+                      "size_bytes":  25196,
+                      "sha256":  "85ff3e2f7057150c1a4e273c61e223735733d40a54eb0229050dfedb5cdf48c9"
+                  },
+                  {
+                      "path":  "Gateway/native_multifile.py",
+                      "size_bytes":  12258,
+                      "sha256":  "6c81c98fa236207cf8aa311a45e7e45d7e924cc4049f35b1febc5622c21a9e62"
+                  },
+                  {
+                      "path":  "Gateway/native_multifile_test.py",
+                      "size_bytes":  3587,
+                      "sha256":  "c7fd9866d6c495ee22a28b4b403ed6633d1a49ba7c78b6e05539f1596480c8ee"
+                  },
+                  {
+                      "path":  "Gateway/native_multifile_worker.py",
+                      "size_bytes":  452,
+                      "sha256":  "9a142e9a46369df5951965dd4f6df6ea4261b17e9da7d0e018777ec13a3c41e6"
+                  },
+                  {
+                      "path":  "Gateway/native_parallel_batch.py",
+                      "size_bytes":  9395,
+                      "sha256":  "a71b5c0f6e1ee520373b25388405585a52e9e45760f00f11542efa8fa8bdfed8"
+                  },
+                  {
+                      "path":  "Gateway/native_turn.py",
+                      "size_bytes":  29732,
+                      "sha256":  "e6a739ab20fab3713569a2245342a70d01ec98f8045b598fc8fe9bbdb7c7481e"
+                  },
+                  {
+                      "path":  "Gateway/native_turn_test.py",
+                      "size_bytes":  4833,
+                      "sha256":  "fa0f2ac11b7cfed4a7bed93ecc7906f104d697347eb226b32a05630d27866368"
+                  },
+                  {
+                      "path":  "Gateway/notify_credential.py",
+                      "size_bytes":  1694,
+                      "sha256":  "b8dc07b1549d6aa97e31c3e7aa52e80e2159c2984ea1c647504d011f331628df"
+                  },
+                  {
+                      "path":  "Gateway/owner_policy.py",
+                      "size_bytes":  5720,
+                      "sha256":  "9ab41d207aa12463538c793e7c2676c47e45ee4bbaf66f4f0aeb2b1f212a1e84"
+                  },
+                  {
+                      "path":  "Gateway/parallel_managed_mcp.py",
+                      "size_bytes":  5084,
+                      "sha256":  "cfdb2dc11da87be2d84c829585f4c2bc7773062b9e29b486b5df95fe0426d1e7"
+                  },
+                  {
+                      "path":  "Gateway/parallel_workspace.py",
+                      "size_bytes":  9714,
+                      "sha256":  "ddb5fe5b5839dedacd71c4a1c4068bffa954538c9ca8e79b1a3394c1036cabb7"
+                  },
+                  {
+                      "path":  "Gateway/parallel_workspace_inspect.py",
+                      "size_bytes":  1696,
+                      "sha256":  "2fd2e5d8c222216dda1e5d3ecfe58240b4a6189a2caeddfe7e501550fd97faa5"
+                  },
+                  {
+                      "path":  "Gateway/parallel_workspace_test.py",
+                      "size_bytes":  3450,
+                      "sha256":  "49cdd88cfd6e02f96771627c64bae5aef570b0ba18b9b733af64d51c4fbc201e"
+                  },
+                  {
+                      "path":  "Gateway/plan_engine.py",
+                      "size_bytes":  8628,
+                      "sha256":  "8fab2271751836c64807c6e4a4e0c6a978a83eab9ae98da8e0001734d032cb88"
+                  },
+                  {
+                      "path":  "Gateway/plan_engine_test.py",
+                      "size_bytes":  2975,
+                      "sha256":  "9561a1a0c0f62e53c55bacf4346bea4662ebd6659f7246628dea42cbc7376098"
+                  },
+                  {
+                      "path":  "Gateway/plan_scheduler.py",
+                      "size_bytes":  3997,
+                      "sha256":  "01d3d641d3cd4e6aa0e3a468d0661987481c1b732f9514825bfdf944380ae1a6"
+                  },
+                  {
+                      "path":  "Gateway/plan_scheduler_test.py",
+                      "size_bytes":  3711,
+                      "sha256":  "7360e7294add503901438cda39767aab69e1e9e50bec7cd304d648285e156d1b"
+                  },
+                  {
+                      "path":  "Gateway/process_guard.py",
+                      "size_bytes":  2608,
+                      "sha256":  "6fad2e024dd374bb5d485483f6378389f918668706ba1dfb1f6f37739fc41423"
+                  },
+                  {
+                      "path":  "Gateway/provider_exchange.py",
+                      "size_bytes":  14677,
+                      "sha256":  "8dfc30a1c97f36f6b50ba456cad75e766995f7da6f7d5d0a5c052b0315eb50a8"
+                  },
+                  {
+                      "path":  "Gateway/provider_manager.py",
+                      "size_bytes":  13267,
+                      "sha256":  "fdbb5546f00c8ced4afb7ad1c896849f479a47343d1dd164158a7fb08c343639"
+                  },
+                  {
+                      "path":  "Gateway/quiet_launcher.py",
+                      "size_bytes":  2131,
+                      "sha256":  "5c5e9b9690faf8fb356082d8b45995049baf2881324edc12ac9f3d79b1e7c6de"
+                  },
+                  {
+                      "path":  "Gateway/README.md",
+                      "size_bytes":  969,
+                      "sha256":  "34e77e2ed41987153d5cbfe6de8d07945609a1eef5467d72898a37e6732779de"
+                  },
+                  {
+                      "path":  "Gateway/RELEASE-CANDIDATE-STATUS-20261217.md",
+                      "size_bytes":  6518,
+                      "sha256":  "2915ace34b51ca2a8b88af71c3f947166a8e9cb55e873ea4a8e21f25a8a52f39"
+                  },
+                  {
+                      "path":  "Gateway/reliable_execution.py",
+                      "size_bytes":  13551,
+                      "sha256":  "ed98ae076d29aabb06f5a44b4f196e3ce666d2a86e92f05fec52d11796c37e3a"
+                  },
+                  {
+                      "path":  "Gateway/reliable_execution_test.py",
+                      "size_bytes":  5537,
+                      "sha256":  "eb57cb446362bb99169e7e349d02c3d3a7f71217d6fb2e882fea2f31a2407071"
+                  },
+                  {
+                      "path":  "Gateway/remote_desktop_jobs_candidate.py",
+                      "size_bytes":  17515,
+                      "sha256":  "595ea73eadc885b0be86729a3b28b48ddff9e9a5a599b5d7ada3fe7b5abc3b13"
+                  },
+                  {
+                      "path":  "Gateway/remote_gateway_catalog_candidate.py",
+                      "size_bytes":  9556,
+                      "sha256":  "803877ebcd021ce9611fa7050d87d3dd692a2e44dc30aa25d0b2b2afda4e0152"
+                  },
+                  {
+                      "path":  "Gateway/remote_gemini_queue_candidate.py",
+                      "size_bytes":  2856,
+                      "sha256":  "17e5b4bab3612411b6de3b72a5d7df6db1918dade6a08f2ec145427a6c222d7f"
+                  },
+                  {
+                      "path":  "Gateway/remote_host_access_v8_candidate.py",
+                      "size_bytes":  22399,
+                      "sha256":  "4acc5a1868ed23df8621955a2bb19c6ced9a43dea5224ee8276443d23234b2fb"
+                  },
+                  {
+                      "path":  "Gateway/remote_operations.py",
+                      "size_bytes":  6702,
+                      "sha256":  "23801162c97d487ae884b5d2d08e8bb93568f0dd527ea60c7226e2a29a1e7cc1"
+                  },
+                  {
+                      "path":  "Gateway/remote_probe_agent_v8_gemini_candidate.py",
+                      "size_bytes":  15370,
+                      "sha256":  "5ab372b9870dfe1ee2eed2cb1fda0fd0d4d9d591d22d598ce9c52a2b1b6af819"
+                  },
+                  {
+                      "path":  "Gateway/remote_unified_operations_v8_gemini_candidate.py",
+                      "size_bytes":  14974,
+                      "sha256":  "e0ced78fdc866448997e2c5b7c3eb13eb143401eceaa5bae0b34aec943493ec0"
+                  },
+                  {
+                      "path":  "Gateway/requirements-gne.txt",
+                      "size_bytes":  16,
+                      "sha256":  "428819ee7306db5828aab892cf475b8aeb950a4c17f82eaf80dcbac5cccca1d7"
+                  },
+                  {
+                      "path":  "Gateway/reservation_bridge.py",
+                      "size_bytes":  3931,
+                      "sha256":  "cb33295d7ee6430a3923b41d37e4a12c7d551275be98953816f8164758916eb0"
+                  },
+                  {
+                      "path":  "Gateway/reservation_lifecycle.py",
+                      "size_bytes":  18188,
+                      "sha256":  "eb9047548f0fa27fb70fbc7caae2ded2cc598cfcf3720bd7080fd1f6a7fbdd5b"
+                  },
+                  {
+                      "path":  "Gateway/reservation_lifecycle_test.py",
+                      "size_bytes":  12244,
+                      "sha256":  "e5f0bcdd5b2eba3e96cf948a934e76ddedeb494e43cb19492420ccd80e1956ea"
+                  },
+                  {
+                      "path":  "Gateway/reservation_lifecycle_verify.py",
+                      "size_bytes":  9297,
+                      "sha256":  "e75c84ba4d06bd5745a93f19059848aab5a977204150ea389314f99f250a2fc6"
+                  },
+                  {
+                      "path":  "Gateway/reviewed_git_promotion.py",
+                      "size_bytes":  7766,
+                      "sha256":  "5588720be438414dea6b42b637930f217786851fe62bfc4963de2e90fd80aedc"
+                  },
+                  {
+                      "path":  "Gateway/scoped_test_profiles.py",
+                      "size_bytes":  6866,
+                      "sha256":  "95789de2b319e07d3d86edfc5c0dbac548074a03a7518fc2f7fb576ee86563aa"
+                  },
+                  {
+                      "path":  "Gateway/security_check.py",
+                      "size_bytes":  6576,
+                      "sha256":  "b6a9d1ad87f7ca984c64f21f78f9a8bd89c91d444579c50317294aae4e487f03"
+                  },
+                  {
+                      "path":  "Gateway/semantic_memory.py",
+                      "size_bytes":  5288,
+                      "sha256":  "04b30ddcaf8c575425c9716939883deeab4647a64ea428fb1b822bf69a689217"
+                  },
+                  {
+                      "path":  "Gateway/semantic_memory_test.py",
+                      "size_bytes":  2132,
+                      "sha256":  "66ab296cdf908c956013478fc424925d88f6ef24cd42302e7f92afca9b84695b"
+                  },
+                  {
+                      "path":  "Gateway/semantic_smoke.py",
+                      "size_bytes":  1897,
+                      "sha256":  "aecf83a1b934824c0e9b85335d15b20f65917522a8bafba792eb80cab620eb76"
+                  },
+                  {
+                      "path":  "Gateway/supervisor_sync.py",
+                      "size_bytes":  10368,
+                      "sha256":  "1bd977fb6b5eb90306896681eac745fbc3cf9491bbc3109bc7e173527cf29163"
+                  },
+                  {
+                      "path":  "Gateway/supervisor_sync_test.py",
+                      "size_bytes":  2682,
+                      "sha256":  "d96ed3a6056f0907bfac25d80db8f4e5050ea63867147663134aae14de56440e"
+                  },
+                  {
+                      "path":  "Gateway/test_cua_chatgpt_dispatch_order.py",
+                      "size_bytes":  3432,
+                      "sha256":  "394abff44085c259f60e2b98ec750f51ce9c86431284d960034e39bf4c579d35"
+                  },
+                  {
+                      "path":  "Gateway/test_cua_gemini_dispatch_order.py",
+                      "size_bytes":  5138,
+                      "sha256":  "9e07d07843022e2b43f3e16e3bf93d3fa4791309baec96a98bda44fc22a4c1e7"
+                  },
+                  {
+                      "path":  "Gateway/thread_dashboard.py",
+                      "size_bytes":  20303,
+                      "sha256":  "0faf05022ebc3a18a420780323330637dd773337fcea9bcadbd5697bbf807839"
+                  },
+                  {
+                      "path":  "Gateway/thread_dashboard_test.py",
+                      "size_bytes":  6092,
+                      "sha256":  "b92ee9f47eb2aa300ad76e7fb94be20a0c6402c54ff731724c58da5947eb0019"
+                  },
+                  {
+                      "path":  "Gateway/ui_theme.py",
+                      "size_bytes":  13220,
+                      "sha256":  "f55b815b5464fafc194050111a8d1f0803f21d68ae5120df82856b96dead0813"
+                  },
+                  {
+                      "path":  "Gateway/ui_theme_test.py",
+                      "size_bytes":  1667,
+                      "sha256":  "6fb614553646b35514477c71e7deb45b4c7b790612c4e837d0191957a9d6587f"
+                  },
+                  {
+                      "path":  "Gateway/user_bridge.ps1",
+                      "size_bytes":  17004,
+                      "sha256":  "9bc9503721e8b7d1b6da4d49fafc53c2cb8778d0d8e31b67f81851d7e86d6610"
+                  },
+                  {
+                      "path":  "Gateway/window_sequence.py",
+                      "size_bytes":  3521,
+                      "sha256":  "b483d7bf25f005e5bdfff3610c47d52492cc23cef6a93e191f62d02168c324ad"
+                  },
+                  {
+                      "path":  "Gateway/window_sequence_test.py",
+                      "size_bytes":  3507,
+                      "sha256":  "d5bacea0cfffb4097c990df6064dc180986590b37d10d4c5187b544ca406251f"
+                  },
+                  {
+                      "path":  "Gateway/workflow.py",
+                      "size_bytes":  7637,
+                      "sha256":  "bb87757ecff740a2bb426f7244353fa18ab3ff0b964e340eb0e37d2c6aec51be"
+                  },
+                  {
+                      "path":  "Gateway/workflow_test.py",
+                      "size_bytes":  3296,
+                      "sha256":  "4a5a1084ad85ec5f619a608fc64a9fc5914c1d8248efc7cc6d847eaecd9cc08d"
+                  },
+                  {
+                      "path":  "Logs/terminal-owner-v1.json",
+                      "size_bytes":  836,
+                      "sha256":  "0c6559de87702501f9b53debdfea6715537774d9a88cf64cb4c37becb7a14668"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/0003_agent_task_broker.sql",
+                      "size_bytes":  4196,
+                      "sha256":  "22579539d352ec726330017b2ecfdb626638aadd981ad76fc19cf3fe5e6eef2a"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/0004_agent_task_broker_backfill.sql",
+                      "size_bytes":  2566,
+                      "sha256":  "688994fae8cf8ef60ba256c188cf36720a85a06ea42d895b7d82cd1ab3a43c33"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/compatibility-fixture.json",
+                      "size_bytes":  4031,
+                      "sha256":  "bad191b95ef53da77d232b880b0235a72626c045de3119f40f5a649524fa701e"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/d1_broker_port.mjs",
+                      "size_bytes":  7749,
+                      "sha256":  "195a87c590198983c3c344eda23befe2dc001307ec534461875f63560893a15e"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/d1_broker_port.test.mjs",
+                      "size_bytes":  8111,
+                      "sha256":  "1ce1008c38889bccabc429d78471319a2fe4dab5effd435371a2adb514f3e73a"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/d1_non_atomic_batch.test.mjs",
+                      "size_bytes":  6453,
+                      "sha256":  "3d812a01954302300d1673f4ddaff231d937bf7cb5bfa599c87dc0bfac2dcf6a"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/edge_broker.contract.test.mjs",
+                      "size_bytes":  8881,
+                      "sha256":  "5d97b0e10d95c238877f4ef225917399e2b8b8fa52174754afd40dbd37b5cfef"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/edge_broker.migration.test.mjs",
+                      "size_bytes":  6161,
+                      "sha256":  "0b0c90f4d3e2267c4c9751d9693e2c7b52ffe199cd6f95209f11c5759b4a2263"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/edge_broker.mjs",
+                      "size_bytes":  31352,
+                      "sha256":  "539bff050ca4df449f97e8114a2e9be41464a3180dfb616eea72c4a4ad9d52fb"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/edge_broker.test.mjs",
+                      "size_bytes":  32300,
+                      "sha256":  "7befb58d2345ce1d41935223c9708fd970998902ea274961b0d731137c914ca1"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/meta_rpc_d1_broker_port.mjs",
+                      "size_bytes":  18932,
+                      "sha256":  "7f428eec8c712ed633fd65ec00826824d31df1e83997601205241609b35deb7f"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/meta_rpc_d1_broker_port.test.mjs",
+                      "size_bytes":  8713,
+                      "sha256":  "0b31551237fdb94cd6fa323a9dbedf8e27a958c448e169b2846fef7414b0da22"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/meta_rpc_d1_worker_integration.test.mjs",
+                      "size_bytes":  5966,
+                      "sha256":  "d092c2b23b6b1d0a0c01eb72163967f98a582d095c1d74335772f5bf931ceca5"
+                  },
+                  {
+                      "path":  "proposals/edge_broker_d1/OWNER-SIGNOFF-DECISIONS.md",
+                      "size_bytes":  893,
+                      "sha256":  "0515a70d62d7ec3448f09ea49bb24ad6a7ab18cb0c6e0e5d91457fb922205b4f"
+                  },
+                  {
+                      "path":  "proposals/stage2_meta_rpc_v3/connector-meta-rpc-v3.mjs",
+                      "size_bytes":  20965,
+                      "sha256":  "9f9a2144abd086c0827b5656175c14c4c3a15144b664f7091b2c25e4a1cfd6be"
+                  },
+                  {
+                      "path":  "proposals/stage2_meta_rpc_v3/connector-meta-rpc-v3.test.mjs",
+                      "size_bytes":  11215,
+                      "sha256":  "372377c30b6562176cf6e15783b3334d9193045f2dae3a4b35017ea22a6e9d8e"
+                  },
+                  {
+                      "path":  "proposals/stage2_meta_rpc_v3/GEMINI-STAGE2-CONNECTOR-INTEGRATION-MAP-V3.md",
+                      "size_bytes":  3110,
+                      "sha256":  "10f26e01125634bda5ceeeb2cee39e45d208c11268c4f736b068f54bf61f4f18"
+                  },
+                  {
+                      "path":  "proposals/stage2_meta_rpc_v3/GEMINI-STAGE2-CONNECTOR-RPC-V3.schema.json",
+                      "size_bytes":  5537,
+                      "sha256":  "54109c3fc1604b806e5c910dd5776131650b62f1c33f3ad8b41396b9e74cecf9"
+                  },
+                  {
+                      "path":  "proposals/stage2_meta_rpc_v3/GEMINI-STAGE2-connector-rpc-v3-reference.mjs",
+                      "size_bytes":  45731,
+                      "sha256":  "e9078716a33e89b8464fc91ea291c33a1bbd469cbc427377c3065ff2825ff41f"
+                  },
+                  {
+                      "path":  "proposals/stage2_meta_rpc_v3/GEMINI-STAGE2-connector-rpc-v3-reference.test.mjs",
+                      "size_bytes":  10145,
+                      "sha256":  "e568ce6ad05dcdd40e2611378a64bff9785625007eaf62339c27de0a2742be34"
+                  },
+                  {
+                      "path":  "proposals/stage2_meta_rpc_v3/GEMINI-STAGE2-CONNECTOR-SOURCE-AUDIT-V3.md",
+                      "size_bytes":  4694,
+                      "sha256":  "35d46586733351747cca57b0b2807da81a4ab190d0635e80f93948dfcaff1872"
+                  },
+                  {
+                      "path":  "README.md",
+                      "size_bytes":  4860,
+                      "sha256":  "5009063a5b18abd9e17f4c8c4cf1d61113e04bac74fc556af5a2543b6f6900b2"
+                  }
+              ]
+}

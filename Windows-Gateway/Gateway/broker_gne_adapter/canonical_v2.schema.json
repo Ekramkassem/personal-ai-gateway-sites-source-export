@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-ai-gateway.local/schemas/stage2/agent-task-broker-canonical-v2.schema.json",
+  "title": "Stage 2 AgentTaskBroker Proposed Canonical v2 Schema",
+  "description": "Unified canonical v2 contract resolving wire drift between CONTRACT.schema.json, broker-reference.mjs, and Gateway GNE.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "idempotency_key",
+    "request_sha256",
+    "correlation_id",
+    "root_task_id",
+    "parent_task_id",
+    "hop_count",
+    "max_hops",
+    "source_agent",
+    "target_agent",
+    "authenticated_principal",
+    "state",
+    "created_at",
+    "updated_at",
+    "lease",
+    "heartbeat",
+    "attempts",
+    "max_attempts",
+    "dispatch_receipt",
+    "result_envelope",
+    "error_envelope",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": { "const": "2.0.0-canonical-v2-draft" },
+    "task_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "idempotency_key": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$" },
+    "request_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "root_task_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "parent_task_id": { "type": ["string", "null"], "pattern": "^[0-9a-f]{32}$" },
+    "hop_count": { "type": "integer", "minimum": 0, "maximum": 16 },
+    "max_hops": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16,
+      "x-owner-decision": "Choose HARD_MAX_HOPS=8 (JS/Python) vs 16 (Schema)."
+    },
+    "source_agent": { "type": "string", "enum": ["chatgpt", "gemini", "owner", "system"] },
+    "target_agent": { "type": "string", "enum": ["chatgpt", "gemini", "owner", "system"] },
+    "authenticated_principal": {
+      "type": "object",
+      "x-owner-decision": "Confirm object form at D1 edge; JS runtime currently passes string.",
+      "additionalProperties": false,
+      "required": ["principal_id", "agent_id", "role", "auth_method"],
+      "properties": {
+        "principal_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "agent_id": { "type": "string", "enum": ["chatgpt", "gemini", "owner", "system"] },
+        "role": { "type": "string", "enum": ["peer", "owner", "broker_system"] },
+        "auth_method": { "type": "string", "enum": ["mcp_oauth", "connector_token", "local_bridge_dpapi", "internal_system"] }
+      }
+    },
+    "state": {
+      "type": "string",
+      "enum": ["queued", "dispatching", "waiting_for_agent", "claimed", "running", "awaiting_result", "completed", "failed", "cancelled", "stalled", "dispatch_uncertain"]
+    },
+    "attempts": { "type": "integer", "minimum": 0 },
+    "max_attempts": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "lease": { "type": ["object", "null"] },
+    "heartbeat": { "type": "object" },
+    "dispatch_receipt": { "type": ["object", "null"] },
+    "result_envelope": { "type": ["object", "null"] },
+    "error_envelope": { "type": ["object", "null"] },
+    "artifacts": { "type": "array" },
+    "cleanup_receipts": {
+      "type": "array",
+      "x-owner-decision": "Confirm adding cleanup_receipts[] to canonical task record."
+    }
+  }
+}

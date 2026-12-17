@@ -1,0 +1,11 @@
+--- a/Gateway/gne/dispatch.py
++++ b/Gateway/gne/dispatch.py
+@@ -145,7 +145,7 @@ def invoke(name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
+     sys.modules.setdefault(f"Gateway.gne.{module_name}", module)
+     function = getattr(module, function_name)
+     call_args = dict(arguments or {})
+-    for _forged_key in ("actor", "owner_agent", "task_id"):
++    for _forged_key in ("actor", "owner_agent", "run_id", "task_id"):
+         call_args.pop(_forged_key, None)
+     ctx = get_request_context()
+     if name in _ACTOR_TOOLS:

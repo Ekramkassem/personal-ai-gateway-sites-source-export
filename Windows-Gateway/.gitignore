@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite3
+*.db
+*.dpapi
+.env
+.env.*
+.dev.vars
+.wrangler/
+Backups/
+Logs/*
+!Logs/terminal-owner-v1.json
