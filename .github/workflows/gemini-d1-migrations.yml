@@ -1,0 +1,58 @@
+name: Gemini D1 Migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "status = inspect only; apply = apply pending migrations in journal order"
+        required: true
+        type: choice
+        options:
+          - status
+          - apply
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-task-connector-d1-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Check Cloudflare deployment token without printing it
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN is missing"; exit 1; }
+
+      - name: Inspect remote D1 migration state
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4.175.0"
+          workingDirectory: Gemini-Site
+          command: d1 migrations list gemini-task-connector --remote
+
+      - name: Apply pending D1 migrations in journal order
+        if: ${{ github.event.inputs.mode == 'apply' }}
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4.175.0"
+          workingDirectory: Gemini-Site
+          command: d1 migrations apply gemini-task-connector --remote
+
+      - name: Verify remote D1 migration state after apply
+        if: ${{ github.event.inputs.mode == 'apply' }}
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4.175.0"
+          workingDirectory: Gemini-Site
+          command: d1 migrations list gemini-task-connector --remote
