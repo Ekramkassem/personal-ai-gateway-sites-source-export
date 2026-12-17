@@ -22,6 +22,13 @@ The Worker requires a GitHub OAuth login matching OWNER_GITHUB_LOGIN before issu
 - GitHub owner identity: `Ekramkassem`.
 - Five Meta-RPC proxy tools are enabled after both live MCP routes passed unauthenticated OAuth challenge verification. The 83-tool inventory is covered by regression tests; authenticated live `tools/list` and upstream calls still require an owner OAuth session.
 
+## Windows Provider Bridge routing
+
+- `/api/v1/*` is routed directly to the Gateway device handler, separately from the OAuth-protected `/mcp` and `/clone/mcp` routes.
+- The device API requires the existing `X-Device-Key`, rejects browser `Origin` and `oai-authenticated-user-id` headers, and never receives the ChatGPT OAuth token.
+- A shadow registration of `yosif-pc` into the new D1 using the existing DPAPI key succeeded; heartbeat also succeeded. The running Windows agent's configured origin was not changed, so it still polls the old ChatGPT Site.
+- Do not switch the Windows agent until the old Site's outstanding jobs are reconciled or preserved and a new authenticated ChatGPT MCP session has been verified.
+
 ## Cloudflare resources — provisioned
 
 The dedicated resources were created successfully by GitHub Actions run 50089925799. The workflow verified the Cloudflare token and D1/KV read/write access before creating either resource.
@@ -38,8 +45,9 @@ Do not bind this Worker to the Gemini Connector D1 database. The Gemini Worker a
 Current state:
 - D1 and KV exist.
 - Gateway D1 migrations 0000_bridge.sql and 0001_operations.sql were applied successfully by GitHub Actions run 50090711729. The migration ledger now reports no pending migrations, and the devices/jobs schema was verified.
-- The Worker is deployed at https://personal-ai-gateway.sharmayoussef.workers.dev (version f2903f7d-4305-4fc7-a51a-74e8e41468f9).
-- No device or job rows have been imported from the existing ChatGPT Site.
+- The Worker is deployed at https://personal-ai-gateway.sharmayoussef.workers.dev (version 0cf205a1-fded-4f6f-8782-8b3e82b315ba).
+- No old Site rows were copied. The device `yosif-pc` was newly registered in the new D1 using its existing DPAPI-stored device key; registration and heartbeat both returned HTTP 200. Only the key digest is stored by the Worker.
+- No queued, leased, or incomplete jobs were copied from the old Site.
 - The existing ChatGPT Site and its D1 remain the active production endpoint and rollback. Windows Gateway still points to the old Site; do not switch it until old device/job state is preserved.
 
 The new Gateway schema is now created and verified by run 50090711729. No old Site data was copied and the old Site database was not touched.
@@ -50,7 +58,7 @@ The new Gateway schema is now created and verified by run 50090711729. No old Si
 - Wrangler deploy --dry-run: passed using the actual provisioned D1 and KV IDs.
 - Dry-run bundle: 305.86 KiB, 71.25 KiB gzip.
 - Cloudflare bindings resolved as env.DB = gateway-remote-probe and env.OAUTH_KV = gateway-oauth-kv.
-- The Worker is deployed; OAuth authorization-server and protected-resource metadata are live, and both MCP routes return the expected 401 challenge without a token. Deployment run 50099193584 passed after enabling the verified Meta-RPC proxy gate.
+- The Worker is deployed; OAuth authorization-server and protected-resource metadata are live, and both MCP routes return the expected 401 challenge without a token. Deployment run 50100735059 passed after adding the Windows device API route. The run passed 12/12 tests, OAuth metadata checks, both MCP challenges, and the device-key route smoke test.
 
 ## GitHub OAuth App — still required
 
