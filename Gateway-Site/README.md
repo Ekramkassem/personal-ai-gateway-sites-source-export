@@ -29,7 +29,7 @@ Do not bind this Worker to the Gemini Connector D1 database. The Gemini Worker a
 
 Current state:
 - D1 and KV exist.
-- Gateway D1 migrations 0000_bridge.sql and 0001_operations.sql have not yet been applied.
+- Gateway D1 migrations 0000_bridge.sql and 0001_operations.sql were applied successfully by GitHub Actions run 50090711729. The migration ledger now reports no pending migrations, and the devices/jobs schema was verified.
 - The Worker has not yet been deployed.
 - No device or job rows have been imported from the existing ChatGPT Site.
 - The existing ChatGPT Site and its D1 remain the active production endpoint and rollback.
@@ -89,7 +89,7 @@ The tests/meta_rpc_proxy.test.mjs test simulates the post-verification state in 
 
 ## Deployment sequence
 
-1. Run migrate-gateway-d1.yml with confirmation MIGRATE_GATEWAY_D1. It applies only the new empty Gateway D1 schema.
+1. Gateway D1 migrations are complete (run 50090711729); verify the ledger before deployment.
 2. Create the GitHub OAuth App and add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET as repository secrets.
 3. Run deploy-gateway-worker.yml with confirmation DEPLOY_GATEWAY. It runs tests, dry-run, applies any pending migrations, uploads secrets, deploys the Worker, and checks unauthenticated rejection on both MCP routes.
 4. Keep PROXY_ROUTES_VERIFIED=false until the OAuth routes have been independently verified.

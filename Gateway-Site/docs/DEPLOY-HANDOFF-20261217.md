@@ -13,12 +13,12 @@ The source package is split into Gateway-Site/, Gemini-Site/, and Windows-Gatewa
 - GitHub Actions secrets CLOUDFLARE_API_TOKEN, GEMINI_CHATGPT1_MCP_URL, and GEMINI_CHATGPT2_MCP_URL are present.
 - The two Gemini URL secrets point to the same current /gemini/q/ owner-queue URL because Gemini D1 has a single owner_queue slot.
 - GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are still missing.
-- Gateway D1 schema is not yet migrated; Gateway Worker is not deployed.
+- Gateway D1 migrations 0000_bridge.sql and 0001_operations.sql were applied successfully in run 50090711729; devices/jobs tables and jobs operation columns were verified. No old Site rows were imported. Gateway Worker is not deployed.
 - The existing ChatGPT Site and D1 remain active and must stay available as rollback.
 
 ## Steps
 
-1. Run .github/workflows/migrate-gateway-d1.yml from this branch with confirmation MIGRATE_GATEWAY_D1. This creates only the new Gateway schema; it does not copy data from the old Site.
+1. Gateway D1 schema migration is complete (run 50090711729). It created only the new empty schema; it did not copy data from the old Site.
 2. Create the GitHub OAuth App:
    - Homepage: https://personal-ai-gateway.sharmayoussef.workers.dev
    - Callback: https://personal-ai-gateway.sharmayoussef.workers.dev/callback
