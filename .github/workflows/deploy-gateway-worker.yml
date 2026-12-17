@@ -128,8 +128,8 @@ jobs:
           {
             echo "### Gateway Worker deployed"
             echo "- Both MCP routes were checked for unauthenticated rejection."
-            echo "- PROXY_ROUTES_VERIFIED remains false."
+            echo "- PROXY_ROUTES_VERIFIED=true after live OAuth protection checks on both MCP routes."
             echo "- Existing ChatGPT Site and its D1 remain available as rollback."
             echo "- Windows Provider Bridge origin was not changed."
-            echo "- No device or nonterminal job state was migrated in this workflow."
+            echo "- No device or nonterminal job state was migrated in this workflow; the old Site remains rollback."
           } >> "$GITHUB_STEP_SUMMARY"
