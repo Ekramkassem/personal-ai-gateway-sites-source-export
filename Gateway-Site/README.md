@@ -1,5 +1,7 @@
 # Personal AI Gateway — Cloudflare Worker candidate
 
+> **Current access model:** Private capability links replace interactive GitHub OAuth in the new Worker revision. The public MCP routes and OAuth endpoints are disabled. The Windows device-key API is unchanged. The capability is provisioned via a dedicated GitHub Actions secret; only its SHA-256 digest is deployed to the Worker. Never commit, print, or share the private URL. The previous OAuth configuration below is historical rollback evidence, not current connection instructions. The new revision requires a successful deployment run before it is live.
+
 This is the ChatGPT-facing Gateway Worker deployed to Cloudflare. It is separate from Gemini-Site/ and Windows-Gateway/. The Windows Gateway agent has been switched to this Worker. The existing ChatGPT Site and its D1 remain available as rollback; old nonterminal jobs were not migrated.
 
 ## MCP endpoints and authentication

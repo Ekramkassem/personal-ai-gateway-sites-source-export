@@ -1,5 +1,7 @@
 # Deployment handoff — Gateway Site to Cloudflare
 
+> **Current access model:** Private capability links replace interactive GitHub OAuth in the new Worker revision. The public MCP routes and OAuth endpoints are disabled. The Windows device-key API is unchanged. The capability is provisioned via a dedicated GitHub Actions secret; only its SHA-256 digest is deployed to the Worker. Never commit, print, or share the private URL. The previous OAuth configuration below is historical rollback evidence, not current connection instructions. The new revision requires a successful deployment run before it is live.
+
 Branch: gateway-cloudflare-migration-20261217
 
 The source package is split into Gateway-Site/, Gemini-Site/, and Windows-Gateway/. Keep these deployments and databases separate.

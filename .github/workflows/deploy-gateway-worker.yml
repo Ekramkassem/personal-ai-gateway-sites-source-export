@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: Type DEPLOY_GATEWAY to deploy after OAuth secrets are configured
+        description: Type DEPLOY_GATEWAY to deploy after private MCP capability is configured
         required: true
         type: string
 
@@ -21,8 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      GITHUB_CLIENT_ID: ${{ secrets.THE_GITHUB_CLIENT_ID }}
-      GITHUB_CLIENT_SECRET: ${{ secrets.THE_GITHUB_CLIENT_SECRET }}
+      GATEWAY_MCP_CAPABILITY: ${{ secrets.GATEWAY_MCP_CAPABILITY }}
       GEMINI_CHATGPT1_MCP_URL: ${{ secrets.GEMINI_CHATGPT1_MCP_URL }}
       GEMINI_CHATGPT2_MCP_URL: ${{ secrets.GEMINI_CHATGPT2_MCP_URL }}
     steps:
@@ -33,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for name in CLOUDFLARE_API_TOKEN GITHUB_CLIENT_ID GITHUB_CLIENT_SECRET GEMINI_CHATGPT1_MCP_URL GEMINI_CHATGPT2_MCP_URL; do
+          for name in CLOUDFLARE_API_TOKEN GATEWAY_MCP_CAPABILITY GEMINI_CHATGPT1_MCP_URL GEMINI_CHATGPT2_MCP_URL; do
             value="$(printenv "$name" || true)"
             test -n "$value" || { echo "::error::$name is missing"; exit 1; }
           done
@@ -59,7 +58,6 @@ jobs:
           import fs from "node:fs";
           const c = JSON.parse(fs.readFileSync("wrangler.jsonc", "utf8"));
           if (!c.d1_databases?.[0]?.database_id || /^0+$/.test(c.d1_databases[0].database_id.replaceAll("-", ""))) throw new Error("Gateway D1 ID is not provisioned");
-          if (!c.kv_namespaces?.[0]?.id || /^0+$/.test(c.kv_namespaces[0].id)) throw new Error("OAuth KV ID is not provisioned");
           NODE
 
       - name: Validate Worker bundle without publishing
@@ -81,64 +79,50 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
-          const names = ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "GEMINI_CHATGPT1_MCP_URL", "GEMINI_CHATGPT2_MCP_URL"];
+          import { createHash } from "node:crypto";
+          const capability = process.env.GATEWAY_MCP_CAPABILITY;
+          if (!/^[a-f0-9]{64}$/.test(capability || "")) throw new Error("Invalid MCP capability format");
+          const names = ["GEMINI_CHATGPT1_MCP_URL", "GEMINI_CHATGPT2_MCP_URL"];
           const data = Object.fromEntries(names.map((name) => [name, process.env[name]]));
-          fs.writeFileSync(process.env.RUNNER_TEMP + "/gateway-secrets.json", JSON.stringify(data));
+          data.GATEWAY_MCP_CAPABILITY_SHA256 = createHash("sha256").update(capability).digest("hex");
+          fs.writeFileSync(process.env.RUNNER_TEMP + "/gateway-secrets.json", JSON.stringify(data), {mode:0o600});
           NODE
 
-      - name: Deploy Gateway Worker with OAuth and Gemini secrets
+      - name: Deploy Gateway Worker with private MCP digest and Gemini secrets
         working-directory: Gateway-Site
         run: npx wrangler deploy --secrets-file "$RUNNER_TEMP/gateway-secrets.json"
 
-      - name: Verify health and unauthenticated MCP rejection
+      - name: Verify private MCP access and device isolation
         shell: bash
         run: |
-          set -euo pipefail
-          base="https://personal-ai-gateway.sharmayoussef.workers.dev"
-          auth_meta="$(curl -fsS "$base/.well-known/oauth-authorization-server")"
-          echo "$auth_meta" | jq -e --arg issuer "$base" '
-            .issuer == $issuer and
-            .authorization_endpoint == ($issuer + "/authorize") and
-            .token_endpoint == ($issuer + "/oauth/token") and
-            (.scopes_supported | index("gateway:owner") != null) and
-            (.scopes_supported | index("offline_access") != null)
-          ' >/dev/null || { echo "::error::OAuth authorization-server metadata is invalid or lacks offline_access"; exit 1; }
-
-          resource_meta="$(curl -fsS "$base/.well-known/oauth-protected-resource")"
-          echo "$resource_meta" | jq -e --arg resource "$base/" --arg issuer "$base" '
-            .resource == $resource and
-            (.authorization_servers | index($issuer) != null) and
-            (.scopes_supported | index("gateway:owner") != null) and
-            (.scopes_supported | index("offline_access") == null)
-          ' >/dev/null || { echo "::error::Protected-resource metadata is invalid or incorrectly requires offline_access"; exit 1; }
-
-          for route in /mcp /clone/mcp; do
-            headers="$(mktemp)"
-            status="$(curl -sS -D "$headers" -o /dev/null -w '%{http_code}' -X POST \
-              -H 'content-type: application/json' \
-              --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
-              "$base$route")"
-            test "$status" = "401" || { echo "::error::Expected OAuth rejection on $route, got HTTP $status"; cat "$headers"; exit 1; }
-            grep -qi 'resource_metadata=.*\.well-known/oauth-protected-resource' "$headers" || { echo "::error::Missing protected-resource challenge on $route"; cat "$headers"; exit 1; }
-            grep -qi 'scope="gateway:owner"' "$headers" || { echo "::error::Missing owner scope challenge on $route"; cat "$headers"; exit 1; }
-            rm -f "$headers"
-            echo "$route correctly rejected unauthenticated access with the owner OAuth challenge."
-          done
-
-          device_status="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
-            -H 'content-type: application/json' \
-            --data '{"device_id":"smoke-test"}' \
-            "$base/api/v1/register")"
-          test "$device_status" = "401" || { echo "::error::Expected device-key authentication on /api/v1/register, got HTTP $device_status"; exit 1; }
-          echo "Windows device API is routed to its DPAPI device-key authentication handler."
-
-      - name: Deployment boundary summary
-        run: |
-          {
-            echo "### Gateway Worker deployed"
-            echo "- Both MCP routes were checked for unauthenticated rejection."
-            echo "- PROXY_ROUTES_VERIFIED=true after live OAuth protection checks on both MCP routes."
-            echo "- Existing ChatGPT Site and its D1 remain available as rollback."
-            echo "- Windows Provider Bridge origin was not changed."
-            echo "- No device or nonterminal job state was migrated in this workflow; the old Site remains rollback."
-          } >> "$GITHUB_STEP_SUMMARY"
+          node --input-type=module <<'NODE'
+          const base = "https://personal-ai-gateway.sharmayoussef.workers.dev";
+          const capability = process.env.GATEWAY_MCP_CAPABILITY;
+          const rpc = (path, method, params={}) => fetch(base+path, {method:"POST",redirect:"error",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+          function check(ok,label){ if(!ok)throw Error(label); console.log(label+": PASS"); }
+          try {
+            check((await fetch(base+"/healthz")).status===200,"health");
+            for (const route of ["/mcp","/clone/mcp","/private/"+"0".repeat(64)+"/mcp"]) {
+              check((await rpc(route,"tools/list")).status===404,"unauthorized MCP rejected");
+            }
+            check((await fetch(base+"/authorize")).status===404,"interactive login inactive");
+            check((await fetch(base+"/.well-known/oauth-authorization-server")).status===404,"OAuth discovery inactive");
+            for (const route of ["/mcp","/clone/mcp"]) {
+              const endpoint="/private/"+capability+route;
+              const init=await rpc(endpoint,"initialize");
+              check(init.ok && !!(await init.json()).result?.serverInfo,"private initialize");
+              const list=await rpc(endpoint,"tools/list");
+              check(list.ok && (await list.json()).result?.tools?.length===83,"83 tools");
+              const ping=await rpc(endpoint,"tools/call",{name:"gateway_remote_ping",arguments:{challenge:"private-link-smoke"}});
+              check(ping.ok && (await ping.json()).result?.structuredContent?.challenge==="private-link-smoke","read-only gateway ping");
+            }
+            const dev=await fetch(base+"/api/v1/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device_id:"smoke-test"})});
+            check(dev.status===401,"device-key authentication retained");
+          } catch(e) {
+            console.error("Private MCP verification failed; credential and request URLs withheld.");
+            process.exitCode=1;
+          }
+          NODE
+      - name: Remove temporary secrets file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/gateway-secrets.json"
