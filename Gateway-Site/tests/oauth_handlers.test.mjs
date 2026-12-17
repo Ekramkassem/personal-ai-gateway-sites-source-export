@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { OWNER_SCOPE, createGatewayApiHandler, createDefaultHandler } from "../src/handlers.mjs";
+import { OWNER_SCOPE, REFRESH_SCOPE, createGatewayApiHandler, createDefaultHandler } from "../src/handlers.mjs";
 
 const ORIGIN = "https://personal-ai-gateway.sharmayoussef.workers.dev";
 const ENV = {
@@ -14,7 +14,7 @@ function makeAuthRequest() {
   return {
     clientId: "chatgpt-test-client",
     redirectUri: "https://chatgpt.com/oauth/callback",
-    scope: [OWNER_SCOPE],
+    scope: [OWNER_SCOPE, REFRESH_SCOPE],
     state: "chatgpt-state",
     issuer: ORIGIN,
   };
@@ -106,6 +106,9 @@ test("consent page is no-store, unframeable, and HTML escaped", async () => {
   assert.match(html, /&#60;img/);
   assert.doesNotMatch(html, /<img src=x/);
   assert.match(html, /one-time-handle/);
+  assert.match(html, /name='scope' value='gateway:owner'/);
+  assert.match(html, /name='scope' value='offline_access'/);
+  assert.match(html, /refresh tokens/);
   assert.equal(response.headers.get("X-Frame-Options"), "DENY");
   assert.match(response.headers.get("Content-Security-Policy"), /frame-ancestors 'none'/);
   assert.equal(response.headers.get("Cache-Control"), "no-store");
@@ -128,6 +131,8 @@ test("consent approval starts GitHub PKCE and keeps verifier server-side", async
     },
   };
   const form = new URLSearchParams({ handle: "one-time-handle", decision: "approve" });
+  form.append("scope", OWNER_SCOPE);
+  form.append("scope", REFRESH_SCOPE);
   const response = await createDefaultHandler().fetch(
     new Request(ORIGIN + "/authorize", {
       method: "POST",
@@ -144,7 +149,7 @@ test("consent approval starts GitHub PKCE and keeps verifier server-side", async
   assert.equal(location.searchParams.get("code_challenge_method"), "S256");
   assert.equal(location.searchParams.get("allow_signup"), "false");
   assert.equal(location.searchParams.get("scope"), "read:user");
-  assert.deepEqual(approvedScope, [OWNER_SCOPE]);
+  assert.deepEqual(approvedScope, [OWNER_SCOPE, REFRESH_SCOPE]);
   assert.equal(typeof upstreamData.verifier, "string");
   assert.equal(location.searchParams.get("code_challenge").length, 43);
   assert.ok(upstreamHeaders instanceof Headers);
@@ -189,7 +194,7 @@ test("GitHub callback grants only the configured owner and uses upstream PKCE", 
     assert.match(response.headers.get("Set-Cookie"), /upstream=cleared/);
     assert.equal(tokenBody.get("code_verifier"), "test-code-verifier");
     assert.equal(completed.userId, "ekramkassem");
-    assert.deepEqual(completed.scope, [OWNER_SCOPE]);
+    assert.deepEqual(completed.scope, [OWNER_SCOPE, REFRESH_SCOPE]);
     assert.equal(completed.props.login, "ekramkassem");
     assert.equal(Object.hasOwn(completed.props, "accessToken"), false);
   } finally {
