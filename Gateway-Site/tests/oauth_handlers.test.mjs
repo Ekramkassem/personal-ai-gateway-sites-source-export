@@ -90,7 +90,7 @@ test("consent page is no-store, unframeable, and HTML escaped", async () => {
         clientDomain: "chatgpt.com",
         redirectHost: "chatgpt.com",
         redirectIsLoopback: false,
-        scope: [OWNER_SCOPE],
+        scope: [OWNER_SCOPE, REFRESH_SCOPE],
       };
     },
     async beginConsent() {
