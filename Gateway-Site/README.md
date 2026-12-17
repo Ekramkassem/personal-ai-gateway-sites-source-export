@@ -1,6 +1,6 @@
 # Personal AI Gateway — Cloudflare Worker candidate
 
-This is the ChatGPT-facing Gateway Worker. It is separate from Gemini-Site/ and Windows-Gateway/. It is not yet the production replacement for the existing ChatGPT Site.
+This is the ChatGPT-facing Gateway Worker deployed to Cloudflare. It is separate from Gemini-Site/ and Windows-Gateway/. The existing ChatGPT Site remains active as rollback until the Windows device and outstanding job state are safely migrated.
 
 ## MCP endpoints and authentication
 
@@ -10,7 +10,6 @@ This is the ChatGPT-facing Gateway Worker. It is separate from Gemini-Site/ and 
 - The Worker keeps separate ChatGPT route identities and selects GEMINI_CHATGPT1_MCP_URL or GEMINI_CHATGPT2_MCP_URL for the upstream call.
 - Both upstream Actions secrets currently contain the same existing Gemini owner-queue URL. This is intentional: Gemini D1 has one owner_queue slot. Do not mint a second queue capability or rotate the existing one.
 - /authorize, /callback, /oauth/token, /oauth/register, and OAuth discovery are handled by Workers OAuth Provider.
-- GET /healthz is a minimal non-sensitive health response.
 
 The Worker requires a GitHub OAuth login matching OWNER_GITHUB_LOGIN before issuing a Gateway token. The upstream GitHub token is used only to read /user; it is not stored in OAuth props. OAuth grants and tokens are stored in the dedicated OAUTH_KV namespace.
 
@@ -30,7 +29,7 @@ Do not bind this Worker to the Gemini Connector D1 database. The Gemini Worker a
 Current state:
 - D1 and KV exist.
 - Gateway D1 migrations 0000_bridge.sql and 0001_operations.sql were applied successfully by GitHub Actions run 50090711729. The migration ledger now reports no pending migrations, and the devices/jobs schema was verified.
-- The Worker has not yet been deployed.
+- The Worker is deployed at https://personal-ai-gateway.sharmayoussef.workers.dev (version 8c881a94-5065-4b81-bfce-95c4f1889db8).
 - No device or job rows have been imported from the existing ChatGPT Site.
 - The existing ChatGPT Site and its D1 remain the active production endpoint and rollback.
 
@@ -42,7 +41,7 @@ The new Gateway schema is now created and verified by run 50090711729. No old Si
 - Wrangler deploy --dry-run: passed using the actual provisioned D1 and KV IDs.
 - Dry-run bundle: 305.86 KiB, 71.25 KiB gzip.
 - Cloudflare bindings resolved as env.DB = gateway-remote-probe and env.OAUTH_KV = gateway-oauth-kv.
-- The Worker is still not deployed; the missing GitHub OAuth App secrets are the remaining deployment blocker.
+- The Worker is deployed; OAuth authorization-server and protected-resource metadata are live, and both MCP routes return the expected 401 challenge without a token.
 
 ## GitHub OAuth App — still required
 
@@ -54,7 +53,7 @@ Create a dedicated GitHub OAuth App for this Worker:
 - Requested GitHub scope: read:user only.
 - OWNER_GITHUB_LOGIN is currently Ekramkassem.
 
-The GitHub Actions secrets GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are not present yet. They must be created from the OAuth App before the deploy workflow can run.
+The OAuth App secrets are present as THE_GITHUB_CLIENT_ID and THE_GITHUB_CLIENT_SECRET in GitHub Actions. The deploy workflow maps them to the Worker bindings GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.
 
 ## GitHub Actions secrets and Cloudflare permissions
 
@@ -63,9 +62,9 @@ Present in the repository:
 - GEMINI_CHATGPT1_MCP_URL
 - GEMINI_CHATGPT2_MCP_URL
 
-Still missing:
-- GITHUB_CLIENT_ID
-- GITHUB_CLIENT_SECRET
+Also present:
+- THE_GITHUB_CLIENT_ID
+- THE_GITHUB_CLIENT_SECRET
 
 The two Gemini URL secrets were populated from the current Windows DPAPI queue capability without printing or committing the value. They point to the existing /gemini/q/ endpoint. Do not rotate the capability or BRIDGE_KEY as part of this migration.
 
@@ -91,17 +90,15 @@ The old Gateway dashboard currently has one queued plan, one waiting run, and on
 
 ## Meta-RPC proxy gate
 
-dist/server/index.js deliberately keeps PROXY_ROUTES_VERIFIED=false. The five Meta-RPC tools are discoverable, but calls fail closed until both /mcp and /clone/mcp have been verified as OAuth-protected on the live Cloudflare Worker.
-
-The tests/meta_rpc_proxy.test.mjs test simulates the post-verification state in memory; it does not enable the production proxy gate. Do not set the flag to true before live verification.
+dist/server/index.js deliberately keeps PROXY_ROUTES_VERIFIED=false. The five Meta-RPC tools are discoverable. PROXY_ROUTES_VERIFIED=true is now enabled because both live routes returned 401 with the correct protected-resource metadata and gateway:owner scope challenge. The regression suite checks both the enabled proxy path and an explicit fail-closed configuration.
 
 ## Deployment sequence
 
 1. Gateway D1 migrations are complete (run 50090711729); verify the ledger before deployment.
-2. Create the GitHub OAuth App and add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET as repository secrets.
-3. Run deploy-gateway-worker.yml with confirmation DEPLOY_GATEWAY. It runs tests, dry-run, applies any pending migrations, uploads secrets, deploys the Worker, and checks unauthenticated rejection on both MCP routes.
-4. Keep PROXY_ROUTES_VERIFIED=false until the OAuth routes have been independently verified.
-5. Do not change the Windows Gateway origin or disable the old ChatGPT Site during this deployment.
+2. GitHub OAuth App is configured and its Client ID/Secret are stored as THE_GITHUB_CLIENT_ID and THE_GITHUB_CLIENT_SECRET repository secrets.
+3. deploy-gateway-worker.yml ran successfully (GitHub Actions run 50098317380). It passed 10/10 tests, dry-run, D1 ledger checks, deployment, OAuth metadata checks, and unauthenticated 401 challenges on both MCP routes.
+4. PROXY_ROUTES_VERIFIED=true is enabled only after the live route-protection checks passed. Authenticated upstream tool calls still require a real owner OAuth session.
+5. Do not change the Windows Gateway origin or disable the old ChatGPT Site until device identity and nonterminal jobs are migrated and verified.
 
 ## Source provenance
 
