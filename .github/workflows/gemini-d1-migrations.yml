@@ -48,6 +48,30 @@ jobs:
           workingDirectory: Gemini-Site
           command: d1 migrations apply gemini-task-connector --remote
 
+      - name: Verify applied migration ledger
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4.175.0"
+          workingDirectory: Gemini-Site
+          command: d1 execute gemini-task-connector --remote --command "SELECT id, name, applied_at FROM d1_migrations ORDER BY id;"
+
+      - name: Verify AgentTaskBroker schema
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4.175.0"
+          workingDirectory: Gemini-Site
+          command: d1 execute gemini-task-connector --remote --command "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('agent_tasks','agent_task_events','agent_wake_events','agent_task_artifacts','agent_task_cleanups') ORDER BY name;"
+
+      - name: Inspect current broker task states without mutation
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4.175.0"
+          workingDirectory: Gemini-Site
+          command: d1 execute gemini-task-connector --remote --command "SELECT state, COUNT(*) AS task_count FROM agent_tasks GROUP BY state ORDER BY state;"
+
       - name: Verify remote D1 migration state after apply
         if: ${{ github.event.inputs.mode == 'apply' }}
         uses: cloudflare/wrangler-action@v4
