@@ -3,23 +3,36 @@
   "name": "personal-ai-gateway",
   "main": "worker.mjs",
   "compatibility_date": "2026-12-17",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
   "workers_dev": true,
   "account_id": "756836693310cf60123fea7f81b5cc16",
   "vars": {
     "MCP_RESOURCE": "https://personal-ai-gateway.sharmayoussef.workers.dev/",
     "OWNER_GITHUB_LOGIN": "Ekramkassem"
   },
-  "d1_databases": [{
-    "binding": "DB",
-    "database_name": "gateway-remote-probe",
-    "database_id": "00000000-0000-0000-0000-000000000000",
-    "migrations_dir": "dist/.openai/drizzle"
-  }],
-  "kv_namespaces": [{
-    "binding": "OAUTH_KV",
-    "id": "00000000-0000-0000-0000-000000000000"
-  }],
-  "triggers": { "crons": ["17 4 * * *"] },
-  "observability": { "enabled": true }
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gateway-remote-probe",
+      "database_id": "92169ec9-d1e1-4cb7-81a1-a4eed05cc242",
+      "migrations_dir": "dist/.openai/drizzle"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "3d376609f1504114807946edf4b7a832"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "17 4 * * *"
+    ]
+  },
+  "observability": {
+    "enabled": true
+  }
 }
