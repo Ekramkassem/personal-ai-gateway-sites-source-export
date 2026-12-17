@@ -25,12 +25,18 @@ The source package is split into Gateway-Site/, Gemini-Site/, and Windows-Gatewa
 - Required scope: `gateway:owner`.
 - Proxy gate is enabled after live 401 + `WWW-Authenticate` verification on both routes. Authenticated `tools/list` and upstream `gw_*` calls have not yet been exercised with a real owner OAuth session.
 
-## ChatGPT custom MCP availability blocker
+## ChatGPT custom MCP connection
 
-- The current account is ChatGPT Plus. OpenAI Help Center currently limits direct custom MCP server connections to Business and Enterprise/Edu plans.
-- The existing `Gateway Remote Probe` plugin is a Sites-generated App binding pointing to `gateway-remote-probe.lilacstoat8192.chatgpt.site`. Plugin archive updates preserve that binding and cannot retarget it to the Cloudflare Worker.
-- The Cloudflare Worker is deployed and its OAuth metadata is live, but direct ChatGPT custom MCP connection cannot be completed on the current Plus plan through the supported UI. Use an eligible Business/Enterprise/Edu workspace or maintain a Sites-hosted compatibility app. Keep the old Site active until a supported client has completed owner OAuth, discovered the 83 tools, and passed a read-only `gw_status` call.
-- GitHub OAuth callback URI matches `/callback`; the GitHub app has not yet completed a user authorization. Wildcard matching was enabled in the GitHub app settings; turn it off as a hardening step before production authorization.
+- The owner confirmed that a separate custom MCP server (Gemini MCP) already connects from the same ChatGPT Plus account. Do not treat the Plus plan as a blocker or require an upgrade.
+- Add the Cloudflare Worker as a separate custom MCP connection using the same account flow. The existing Gateway Remote Probe Sites plugin remains a rollback path and its underlying Sites app binding is separate.
+- Keep the old Site available until the new endpoint completes owner OAuth, discovers 83 tools, and passes a read-only Gateway status call.
+- GitHub OAuth callback URI matches `/callback`; the GitHub app has not yet completed a user authorization. Wildcard matching was enabled in the GitHub app settings; turn it off before production authorization if the GitHub app configuration permits exact redirect matching.
+
+## OAuth refresh-token support
+
+- The authorization server must advertise `offline_access` in authorization-server metadata, while the protected-resource metadata must continue to advertise only `gateway:owner`.
+- The consent page must display the scopes requested by the client and pass the selected scopes through `approveConsent()` and `completeAuthorization()`.
+- Cloudflare OAuth Provider defaults to a 30-day refresh-token lifetime. The live refresh-token flow still requires an end-to-end ChatGPT authorization test after deployment.
 
 ## Windows agent compatibility
 
