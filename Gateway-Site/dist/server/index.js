@@ -302,8 +302,8 @@ function serializeResult(v){
  }catch{return null}
 }
 
-// Keep off until the Sites operator verifies access control on BOTH MCP routes.
-const PROXY_ROUTES_VERIFIED=false
+// Enabled only after live OAuth challenges were verified on BOTH /mcp and /clone/mcp.
+const PROXY_ROUTES_VERIFIED=true
 const JOB_ID_PATTERN="^(?:[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$"
 const META_RPC_TOOLS=[
  {name:"gw_status",description:"Read Gateway Meta-RPC status.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
