@@ -113,7 +113,7 @@ The old Gateway dashboard currently has one queued plan, one waiting run, and on
 
 1. Gateway D1 migrations are complete (run 50090711729); verify the ledger before deployment.
 2. GitHub OAuth App is configured and its Client ID/Secret are stored as THE_GITHUB_CLIENT_ID and THE_GITHUB_CLIENT_SECRET repository secrets.
-3. deploy-gateway-worker.yml ran successfully (GitHub Actions run 50098317380). It passed 10/10 tests, dry-run, D1 ledger checks, deployment, OAuth metadata checks, and unauthenticated 401 challenges on both MCP routes.
+3. deploy-gateway-worker.yml ran successfully (GitHub Actions run 50100735059). It passed 12/12 tests, dry-run, D1 ledger checks, deployment, OAuth metadata checks, both MCP 401 challenges, and the Windows device API route smoke test.
 4. PROXY_ROUTES_VERIFIED=true is enabled only after the live route-protection checks passed. Authenticated upstream tool calls still require a real owner OAuth session.
 5. Do not change the Windows Gateway origin or disable the old ChatGPT Site until device identity and nonterminal jobs are migrated and verified.
 
