@@ -1,0 +1,121 @@
+name: Provision ChatGPT Gateway Cloudflare resources
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type PROVISION_GATEWAY to create the dedicated Gateway D1 and OAuth KV namespace
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gateway-cloudflare-provision
+  cancel-in-progress: false
+
+jobs:
+  provision:
+    if: ${{ github.event.inputs.confirm == 'PROVISION_GATEWAY' }}
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT_ID: "756836693310cf60123fea7f81b5cc16"
+      D1_NAME: "gateway-remote-probe"
+      KV_TITLE: "gateway-oauth-kv"
+    steps:
+      - name: Check out selected migration branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Verify Cloudflare token
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN is missing"; exit 1; }
+          response="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/user/tokens/verify")"
+          echo "$response" | jq -e '.success == true and .result.status == "active"' >/dev/null || { echo "::error::Cloudflare API token is invalid or inactive"; exit 1; }
+          echo "Cloudflare API token is active."
+
+      - name: Inspect D1 and KV permissions and existing resources
+        id: inspect
+        shell: bash
+        run: |
+          set -euo pipefail
+          d1="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database?per_page=100")" || { echo "::error::D1 read failed; check D1 Read permission"; exit 1; }
+          kv="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/storage/kv/namespaces?per_page=100")" || { echo "::error::KV read failed; add Workers KV Storage Read permission to the Cloudflare token"; exit 1; }
+          echo "$d1" | jq -e '.success == true' >/dev/null || { echo "::error::Cloudflare D1 API rejected the token"; exit 1; }
+          echo "$kv" | jq -e '.success == true' >/dev/null || { echo "::error::Cloudflare KV API rejected the token"; exit 1; }
+          d1_id="$(echo "$d1" | jq -r --arg n "$D1_NAME" '.result[] | select(.name == $n) | .uuid' | head -n1)"
+          kv_id="$(echo "$kv" | jq -r --arg n "$KV_TITLE" '.result[] | select(.title == $n) | .id' | head -n1)"
+          echo "d1_id=$d1_id" >> "$GITHUB_OUTPUT"
+          echo "kv_id=$kv_id" >> "$GITHUB_OUTPUT"
+          echo "Existing D1: $([ -n "$d1_id" ] && echo yes || echo no)"
+          echo "Existing OAuth KV: $([ -n "$kv_id" ] && echo yes || echo no)"
+
+      - name: Create only missing Gateway resources
+        id: create
+        shell: bash
+        run: |
+          set -euo pipefail
+          d1_id="${{ steps.inspect.outputs.d1_id }}"
+          kv_id="${{ steps.inspect.outputs.kv_id }}"
+          if [ -z "$d1_id" ]; then
+            created="$(curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database" --data "{\"name\":\"$D1_NAME\"}")"
+            echo "$created" | jq -e '.success == true' >/dev/null || { echo "::error::D1 creation failed"; exit 1; }
+            d1_id="$(echo "$created" | jq -r '.result.uuid')"
+          fi
+          if [ -z "$kv_id" ]; then
+            created="$(curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/storage/kv/namespaces" --data "{\"title\":\"$KV_TITLE\"}")"
+            echo "$created" | jq -e '.success == true' >/dev/null || { echo "::error::KV namespace creation failed; check Workers KV Storage Write permission"; exit 1; }
+            kv_id="$(echo "$created" | jq -r '.result.id')"
+          fi
+          test -n "$d1_id" && test -n "$kv_id"
+          echo "d1_id=$d1_id" >> "$GITHUB_OUTPUT"
+          echo "kv_id=$kv_id" >> "$GITHUB_OUTPUT"
+
+      - name: Bind resource IDs in wrangler.jsonc
+        env:
+          D1_ID: ${{ steps.create.outputs.d1_id }}
+          KV_ID: ${{ steps.create.outputs.kv_id }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const path = "Gateway-Site/wrangler.jsonc";
+          const config = JSON.parse(fs.readFileSync(path, "utf8"));
+          if (!/^[0-9a-f-]{36}$/i.test(process.env.D1_ID || "")) throw new Error("Invalid D1 ID");
+          if (!/^[0-9a-f]{32}$/i.test(process.env.KV_ID || "")) throw new Error("Invalid KV ID");
+          config.d1_databases[0].database_id = process.env.D1_ID;
+          config.kv_namespaces[0].id = process.env.KV_ID;
+          fs.writeFileSync(path, JSON.stringify(config, null, 2) + "\n");
+          NODE
+
+      - name: Commit provisioned resource bindings
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Gateway-Site/wrangler.jsonc
+          if git diff --cached --quiet; then
+            echo "Resource bindings already match the existing Cloudflare resources."
+          else
+            git commit -m "Provision dedicated Gateway Cloudflare D1 and OAuth KV"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+
+      - name: Provisioning summary
+        env:
+          D1_ID: ${{ steps.create.outputs.d1_id }}
+          KV_ID: ${{ steps.create.outputs.kv_id }}
+        run: |
+          {
+            echo "### Gateway Cloudflare resources provisioned"
+            echo "- D1: gateway-remote-probe ($D1_ID)"
+            echo "- OAuth KV: gateway-oauth-kv ($KV_ID)"
+            echo "- No migrations applied."
+            echo "- No Worker deployed."
+            echo "- Existing ChatGPT Site and Gemini Connector were not changed."
+          } >> "$GITHUB_STEP_SUMMARY"
