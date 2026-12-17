@@ -1,0 +1,18 @@
+{
+  "name": "personal-ai-gateway-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy",
+    "d1:migrations:list": "wrangler d1 migrations list gateway-remote-probe --remote",
+    "d1:migrations:apply": "wrangler d1 migrations apply gateway-remote-probe --remote"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.2.4"
+  },
+  "devDependencies": {
+    "wrangler": "4.175.0"
+  }
+}
