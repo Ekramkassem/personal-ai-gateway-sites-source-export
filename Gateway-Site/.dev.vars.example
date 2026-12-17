@@ -1,0 +1,7 @@
+# Local development only. Never commit real values.
+MCP_RESOURCE=http://localhost:8787/
+OWNER_GITHUB_LOGIN=Ekramkassem
+GITHUB_CLIENT_ID=replace-with-github-oauth-app-client-id
+GITHUB_CLIENT_SECRET=replace-with-github-oauth-app-client-secret
+GEMINI_CHATGPT1_MCP_URL=https://gemini-task-connector.sharmayoussef.workers.dev/gemini/q/replace-with-64-hex-capability/mcp
+GEMINI_CHATGPT2_MCP_URL=https://gemini-task-connector.sharmayoussef.workers.dev/gemini/q/replace-with-64-hex-capability/mcp
