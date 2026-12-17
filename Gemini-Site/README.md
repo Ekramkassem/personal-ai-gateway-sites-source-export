@@ -80,3 +80,11 @@ Gemini-Site is already deployed and must remain unchanged while the ChatGPT Gate
 Gateway-Site/ is the separate ChatGPT-facing Cloudflare Worker candidate. It requires its own D1 database and OAuth KV namespace, migration of the old Gateway Site's device/job state, and live OAuth verification of both /mcp and /clone/mcp before its Meta-RPC proxy gate is opened.
 
 Never reuse this Gemini D1 database for Gateway-Site.
+
+
+## Brokered GNE operations
+
+The Meta-RPC `gw_catalog` now discovers the 19 brokered GNE operations. Use `category: "gne"` to list all of them, or the existing `host_file`, `host_terminal`, `code`, and `diagnostics` categories to filter by function. Each entry is marked `scope: "brokered_gne"` and includes its input schema on request.
+
+Invoke a GNE operation through `gw_call` with its `gne_*` name. The call creates an AgentTaskBroker task; the Windows Gateway validates the authenticated principal and local root grants before execution. Poll `gw_job_status` with the returned 32-character task ID to collect the result. GNE operations are discoverable catalog entries, not additional top-level MCP tools, so the existing 91-tool surface is unchanged.
+

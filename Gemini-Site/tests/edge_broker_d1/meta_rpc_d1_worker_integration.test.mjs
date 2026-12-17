@@ -5,6 +5,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import {
   createConnectorMetaRpcAdapterV3,
+  GNE_TOOL_SCHEMAS,
   LEGACY_TOOL_COUNT,
   TOTAL_TOOLS_EXPOSED,
 } from '../../dist/server/connector-meta-rpc-v3.mjs';
@@ -150,8 +151,34 @@ test('Worker v3 + actual Gateway registry + MetaRpcD1BrokerPort: queue route pre
     db, queue, name: 'gw_catalog', roles: ['peer'], agent: 'gemini', now: nowMs,
     args: { include_schemas: true },
   });
-  assert.equal(catalog.structuredContent.count, gatewayTools.length);
+  assert.equal(catalog.structuredContent.count, gatewayTools.length + Object.keys(GNE_TOOL_SCHEMAS).length);
+  assert.equal(catalog.structuredContent.total_tools_exposed, TOTAL_TOOLS_EXPOSED);
+  assert.equal(catalog.structuredContent.brokered_gne_operations, Object.keys(GNE_TOOL_SCHEMAS).length);
+  assert.equal(catalog.structuredContent.tools.filter((tool) => tool.scope === 'brokered_gne').length, Object.keys(GNE_TOOL_SCHEMAS).length);
   assert.equal(catalog.structuredContent.tools.some((tool) => tool.operation === 'gemini_queue_enqueue'), false);
+  assert.equal(adapter.listTools({ isQueueRoute: true, taskTools }).length, TOTAL_TOOLS_EXPOSED);
+
+  const gneCatalog = await adapter.handleToolCall({
+    db, queue, name: 'gw_catalog', roles: ['peer'], agent: 'gemini', now: nowMs,
+    args: { category: 'gne', include_schemas: true },
+  });
+  assert.equal(gneCatalog.structuredContent.count, Object.keys(GNE_TOOL_SCHEMAS).length);
+  const statTool = gneCatalog.structuredContent.tools.find((tool) => tool.name === 'gne_fs_stat');
+  assert.equal(statTool.scope, 'brokered_gne');
+  assert.equal(statTool.mutating, false);
+  assert.deepEqual(statTool.input_schema.required, ['path']);
+
+  const hostFileCatalog = await adapter.handleToolCall({
+    db, queue, name: 'gw_catalog', roles: ['peer'], agent: 'gemini', now: nowMs,
+    args: { category: 'host_file' },
+  });
+  assert.equal(hostFileCatalog.structuredContent.tools.some((tool) => tool.name === 'gne_fs_stat'), true);
+
+  const queryCatalog = await adapter.handleToolCall({
+    db, queue, name: 'gw_catalog', roles: ['peer'], agent: 'gemini', now: nowMs,
+    args: { query: 'gne_fs_stat' },
+  });
+  assert.equal(queryCatalog.structuredContent.count, 1);
 
   const legacy = await adapter.handleToolCall({
     db, queue, name: 'gw_call', roles: ['peer'], agent: 'gemini', now: nowMs,
