@@ -251,7 +251,50 @@ export const GNE_TOOL_SCHEMAS = Object.freeze({
     },
     additionalProperties: false,
   },
+
 });
+
+const GNE_MUTATING_TOOL_NAMES = new Set([
+  'gne_fs_write',
+  'gne_fs_edit_block',
+  'gne_fs_undo',
+  'gne_fs_move',
+  'gne_search_start',
+  'gne_search_stop',
+  'gne_term_start',
+  'gne_term_interact',
+  'gne_term_terminate',
+  'gne_process_kill',
+]);
+
+const GNE_TOOL_DESCRIPTIONS = Object.freeze({
+  gne_host_capabilities: 'Inspect local Windows GNE host and runtime capabilities.',
+  gne_fs_read: 'Read a bounded file under the trusted Windows root.',
+  gne_fs_read_multi: 'Read multiple bounded files under the trusted Windows root.',
+  gne_fs_write: 'Write a file under the trusted Windows root; requires a matching local write grant.',
+  gne_fs_edit_block: 'Replace an exact text block; requires a matching local write grant.',
+  gne_fs_undo: 'Undo a tracked GNE change when a valid undo target exists.',
+  gne_fs_list: 'List entries under the trusted Windows root.',
+  gne_fs_stat: 'Read file metadata under the trusted Windows root.',
+  gne_fs_move: 'Move a file under the trusted Windows root; requires a matching local write grant.',
+  gne_search_start: 'Start a bounded search under the trusted Windows root.',
+  gne_search_read: 'Read results from an existing GNE search.',
+  gne_search_stop: 'Stop an existing GNE search.',
+  gne_term_start: 'Start a local terminal session; requires a matching local terminal grant.',
+  gne_term_interact: 'Send input to a local terminal session; requires a matching local terminal grant.',
+  gne_term_read: 'Read output from an existing local terminal session.',
+  gne_term_list: 'List local terminal sessions.',
+  gne_term_terminate: 'Terminate a local terminal session; requires a matching local terminal grant.',
+  gne_process_list: 'List local processes; requires a matching local process grant.',
+  gne_process_kill: 'Terminate a local process; requires a matching local process grant.',
+});
+
+function categorizeGneOp(op) {
+  if (op.startsWith('gne_fs_')) return 'host_file';
+  if (op.startsWith('gne_search_')) return 'code';
+  if (op.startsWith('gne_term_')) return 'host_terminal';
+  return 'diagnostics';
+}
 
 const enc = new TextEncoder();
 
@@ -384,7 +427,7 @@ export const workerMetaRpcTools = Object.freeze([
     inputSchema: {
       type: 'object',
       properties: {
-        category: { type: 'string', enum: ['host_file', 'host_terminal', 'desktop', 'workspace', 'code', 'diagnostics', 'legacy_owner'] },
+        category: { type: 'string', enum: ['host_file', 'host_terminal', 'desktop', 'workspace', 'code', 'diagnostics', 'legacy_owner', 'gne'] },
         query: { type: 'string', minLength: 1, maxLength: 64 },
         include_schemas: { type: 'boolean' },
         include_denied_summary: { type: 'boolean' },
@@ -530,6 +573,26 @@ export function createConnectorMetaRpcAdapterV3({ bridgePort, brokerPort = null 
           if (include_schemas) entry.input_schema = t.inputSchema;
           tools.push(entry);
         }
+
+        for (const [name, inputSchema] of Object.entries(GNE_TOOL_SCHEMAS)) {
+          const gneCategory = categorizeGneOp(name);
+          if (category && category !== 'gne' && gneCategory !== category) continue;
+          const description = GNE_TOOL_DESCRIPTIONS[name] || 'Brokered GNE operation.';
+          if (query && !name.toLowerCase().includes(String(query).toLowerCase())
+            && !description.toLowerCase().includes(String(query).toLowerCase())) continue;
+          const entry = {
+            name,
+            operation: name,
+            category: gneCategory,
+            scope: 'brokered_gne',
+            mutating: GNE_MUTATING_TOOL_NAMES.has(name),
+            async: true,
+            local_policy_enforced: true,
+            description: `${description} Windows Gateway enforces the authenticated principal binding and local root grants; poll gw_job_status with the returned task ID for completion.`,
+          };
+          if (include_schemas) entry.input_schema = inputSchema;
+          tools.push(entry);
+        }
         const out = {
           facade_version: WORKER_FACADE_VERSION,
           authenticated_agent: agent,
@@ -537,6 +600,7 @@ export function createConnectorMetaRpcAdapterV3({ bridgePort, brokerPort = null 
           roles: [...roleSet].sort(),
           legacy_tools_preserved: LEGACY_TOOL_COUNT,
           total_tools_exposed: merged91Tools.length,
+          brokered_gne_operations: Object.keys(GNE_TOOL_SCHEMAS).length,
           count: tools.length,
           tools,
         };
