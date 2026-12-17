@@ -7,7 +7,7 @@ This folder is the deployable Cloudflare Worker candidate for the existing ChatG
 - POST /mcp — ChatGPT connection 1.
 - POST /clone/mcp — ChatGPT connection 2.
 - Both paths are protected by the same owner-only OAuth resource and require gateway:owner.
-- The existing Gateway handler still distinguishes the paths and selects the separate GEMINI_CHATGPT1_MCP_URL / GEMINI_CHATGPT2_MCP_URL capability URL.
+- The Gateway handler distinguishes ChatGPT connection 1 and connection 2, selecting GEMINI_CHATGPT1_MCP_URL or GEMINI_CHATGPT2_MCP_URL. Both GitHub Actions secrets currently point to the same existing Gemini owner-queue URL because Gemini D1 has a single owner_queue slot; the two ChatGPT route identities remain separate at this Worker.
 - /authorize, /callback, /oauth/token, /oauth/register, and OAuth discovery are handled by Workers OAuth Provider.
 - GET /healthz is a minimal non-sensitive health response.
 
@@ -40,7 +40,7 @@ Set these as Cloudflare Worker secrets (and GitHub Actions secrets if using the 
 - GEMINI_CHATGPT1_MCP_URL
 - GEMINI_CHATGPT2_MCP_URL
 
-The two Gemini URLs are capability URLs and must remain secrets. Do not commit them, print them in logs, or paste them into source files. Reuse the existing two capability URLs; do not rotate them as part of this migration.
+The Gemini queue URL is a capability and must remain secret. The two Actions secret names are provisioned from the current Windows DPAPI queue capability and currently contain the same existing /gemini/q/ URL; this matches the single owner_queue slot in Gemini D1. Do not rotate the capability or BRIDGE_KEY as part of this migration.
 
 ## D1 data migration and safe cutover
 
@@ -61,6 +61,13 @@ The last pre-migration dashboard snapshot showed nonterminal work in the old Gat
 dist/server/index.js deliberately keeps PROXY_ROUTES_VERIFIED=false. The five Meta-RPC tools are discoverable, but calls fail closed until the deployer verifies that both /mcp and /clone/mcp are protected by OAuth on the live Cloudflare Worker. Only after that live verification should the flag be changed to true.
 
 The tests/meta_rpc_proxy.test.mjs test simulates the post-verification state in memory; it does not enable the production proxy gate.
+
+## Deployment prerequisites
+
+- GitHub Actions secrets CLOUDFLARE_API_TOKEN, GEMINI_CHATGPT1_MCP_URL, and GEMINI_CHATGPT2_MCP_URL are present.
+- GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are still required from a GitHub OAuth App whose callback URL is https://personal-ai-gateway.sharmayoussef.workers.dev/callback.
+- Cloudflare API token permissions must include Account Settings Read, Workers Scripts Write, D1 Read/Write, and Workers KV Storage Read/Write.
+- The provision workflow creates a dedicated D1 and KV namespace only. The deploy workflow remains blocked until OAuth secrets exist.
 
 ## Local checks
 

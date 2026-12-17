@@ -9,9 +9,10 @@ Its source is now included in the repository at Windows-Gateway/; that package a
 
 1. Inspect Gateway-Site/README.md and wrangler.jsonc.
 2. Create a dedicated Gateway D1 and OAuth KV namespace; replace the placeholder IDs.
-3. Create the GitHub OAuth App with callback /callback; set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.
-4. Set the two existing Gemini capability URLs as Worker secrets GEMINI_CHATGPT1_MCP_URL and GEMINI_CHATGPT2_MCP_URL. Never write them to GitHub.
-5. Run npm ci, npm test, then npm run deploy:dry-run.
+3. Create the GitHub OAuth App with callback https://personal-ai-gateway.sharmayoussef.workers.dev/callback; set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET. These two secrets are not yet present.
+4. The GitHub Actions secrets GEMINI_CHATGPT1_MCP_URL and GEMINI_CHATGPT2_MCP_URL are already populated from the existing Windows DPAPI queue capability. Both currently use the same /gemini/q/ URL because Gemini D1 has a single owner_queue slot. Never write the capability value into source.
+5. Provision the dedicated Gateway D1 and OAuth KV with the manual workflow provision-gateway-cloudflare.yml. The Cloudflare token must include Workers KV Storage Read/Write in addition to the existing D1 and Workers permissions.
+6. Run npm ci, npm test, then npm run deploy:dry-run.
 6. Apply Gateway D1 migrations only to the new Gateway D1.
 7. Export/import the old Site D1 devices and jobs rows before changing the Windows bridge origin. Preserve nonterminal jobs and the current device key.
 8. Verify OAuth and owner rejection on both /mcp and /clone/mcp. Confirm the two paths still route to separate Gemini capability URLs.
