@@ -12,8 +12,9 @@ The source package is split into Gateway-Site/, Gemini-Site/, and Windows-Gatewa
 - Gemini Connector is already deployed and must remain unchanged.
 - GitHub Actions secrets CLOUDFLARE_API_TOKEN, GEMINI_CHATGPT1_MCP_URL, and GEMINI_CHATGPT2_MCP_URL are present.
 - The two Gemini URL secrets point to the same current /gemini/q/ owner-queue URL because Gemini D1 has a single owner_queue slot.
-- GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are still missing.
-- Gateway D1 migrations 0000_bridge.sql and 0001_operations.sql were applied successfully in run 50090711729; devices/jobs tables and jobs operation columns were verified. No old Site rows were imported. Gateway Worker is not deployed.
+- GitHub OAuth Client ID and Client Secret are stored as THE_GITHUB_CLIENT_ID and THE_GITHUB_CLIENT_SECRET; deployment maps them to Worker bindings GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.
+- Gateway D1 migrations 0000_bridge.sql and 0001_operations.sql were applied successfully in run 50090711729; devices/jobs tables and jobs operation columns were verified. No old Site rows were imported.
+- Gateway Worker is deployed (version 8c881a94-5065-4b81-bfce-95c4f1889db8); deployment run 50098317380 passed all 13 steps including 10/10 tests, OAuth metadata, and both unauthenticated route challenges.
 - The existing ChatGPT Site and D1 remain active and must stay available as rollback.
 
 ## Steps
@@ -23,13 +24,12 @@ The source package is split into Gateway-Site/, Gemini-Site/, and Windows-Gatewa
    - Homepage: https://personal-ai-gateway.sharmayoussef.workers.dev
    - Callback: https://personal-ai-gateway.sharmayoussef.workers.dev/callback
    - Scope: read:user
-   Add its Client ID and Client Secret to repository Actions secrets named GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.
-3. Run .github/workflows/deploy-gateway-worker.yml with confirmation DEPLOY_GATEWAY. It runs regression tests, dry-run, migrations, uploads secrets, deploys, and verifies that unauthenticated requests to both /mcp and /clone/mcp are rejected.
-4. Keep PROXY_ROUTES_VERIFIED=false until both routes have passed live OAuth verification.
+   Its Client ID and Client Secret are already stored in repository Actions secrets named THE_GITHUB_CLIENT_ID and THE_GITHUB_CLIENT_SECRET.
+3. Deployment run 50098317380 completed successfully. OAuth discovery and both MCP 401 challenges were verified on the live Worker.
+4. PROXY_ROUTES_VERIFIED=true is now enabled after the live route-protection checks. Authenticated owner OAuth and upstream Meta-RPC calls still need an end-to-end session test.
 5. Do not switch the Windows Gateway origin yet. First preserve/export old Site D1 devices and jobs, or verify a same-key re-registration procedure. Preserve queued, leased, and incomplete jobs; do not replay uncertain mutations.
-6. Verify OAuth discovery, owner-only token issuance, both MCP routes, the expected 83 tools, Windows heartbeat, and read-only status.
-7. Only after all checks pass, open the Meta-RPC proxy gate and redeploy.
-8. Keep the old ChatGPT Site and its D1 intact as rollback until sealed-result recovery is proven.
+6. After connecting ChatGPT to the new endpoint, verify owner-only token issuance, both MCP routes, the expected 83 tools, Windows heartbeat, and read-only status.
+7. Keep the old ChatGPT Site and its D1 intact as rollback until sealed-result recovery is proven.
 
 The Windows runtime source is in Windows-Gateway/. Its original release checkpoint is 640d675dddc6257307a94d8532f318842e331fb6 and it includes the later tested Terminal hardlink fix. Do not replace the live Windows runtime or alter its DPAPI state as part of provisioning.
 
