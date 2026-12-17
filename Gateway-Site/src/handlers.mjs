@@ -1,4 +1,5 @@
 export const OWNER_SCOPE = "gateway:owner";
+export const REFRESH_SCOPE = "offline_access";
 
 const NO_STORE = {
   "Cache-Control": "no-store",
@@ -44,7 +45,16 @@ function renderConsentPage(details, handle) {
   const domain = details.clientDomain
     ? "<p>Verified client domain: <strong>" + escapeHtml(details.clientDomain) + "</strong></p>"
     : "<p>This client name is self-asserted and its publisher domain is not verified.</p>";
-  const scopes = "<li><code>" + OWNER_SCOPE + "</code></li>";
+  const scopes = (Array.isArray(details.scope) ? details.scope : [OWNER_SCOPE])
+    .filter((scope) => typeof scope === "string" && scope.length > 0)
+    .map((scope) => {
+      const safeScope = escapeHtml(scope);
+      const description = scope === REFRESH_SCOPE
+        ? "Keep the connection active by allowing refresh tokens."
+        : "Gateway owner access.";
+      return "<label><input type='checkbox' name='scope' value='" + safeScope + "' checked> <code>" + safeScope + "</code> — " + description + "</label>";
+    })
+    .join("<br>");
   const loopback = details.redirectIsLoopback
     ? "<p><strong>Warning:</strong> this client redirects to an application on this computer.</p>"
     : "";
@@ -63,9 +73,9 @@ function renderConsentPage(details, handle) {
     "<p>OAuth will return the authorization response to <strong>", redirectHost, "</strong>.</p>",
     loopback,
     "<p>This grants the owner-only Gateway MCP permission. The authenticated GitHub account must also match the configured owner account.</p>",
-    "<h2>Permission requested</h2><ul>",
-    scopes || "<li><code>" + OWNER_SCOPE + "</code></li>",
-    "</ul><form method='post' action='/authorize'>",
+    "<h2>Permissions requested</h2><form method='post' action='/authorize'>",
+    "<div>", scopes || "<label><input type='checkbox' name='scope' value='" + OWNER_SCOPE + "' checked> <code>" + OWNER_SCOPE + "</code></label>",
+    "</div>",
     "<input type='hidden' name='handle' value='", escapeHtml(handle), "'>",
     "<div class='actions'><button type='submit' name='decision' value='deny'>Deny</button>",
     "<button class='approve' type='submit' name='decision' value='approve'>Continue with GitHub</button></div>",
@@ -194,7 +204,11 @@ async function authorizePost(request, env) {
       return textResponse("GitHub owner authentication is not configured.", 503);
     }
 
-    const approved = await oauth.approveConsent(request, handle, { scope: [OWNER_SCOPE] });
+    const selectedScopes = form.getAll("scope").map((value) => String(value)).filter(Boolean);
+    if (!selectedScopes.includes(OWNER_SCOPE)) {
+      return textResponse("Gateway owner access is required to continue.", 400);
+    }
+    const approved = await oauth.approveConsent(request, handle, { scope: selectedScopes });
     const verifier = newVerifier();
     const upstream = await oauth.beginUpstream(approved.request, {
       data: { verifier },
@@ -261,7 +275,7 @@ async function githubCallback(request, env) {
       request: authRequest,
       userId: login,
       metadata: { githubLogin: login },
-      scope: [OWNER_SCOPE],
+      scope: Array.isArray(authRequest.scope) ? authRequest.scope : [OWNER_SCOPE],
       props: {
         login,
         displayName: typeof profile.name === "string" && profile.name ? profile.name : profile.login,
