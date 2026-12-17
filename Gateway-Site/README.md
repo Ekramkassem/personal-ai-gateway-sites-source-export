@@ -29,9 +29,9 @@ The Worker requires a GitHub OAuth login matching OWNER_GITHUB_LOGIN before issu
 - A shadow registration of `yosif-pc` into the new D1 using the existing DPAPI key succeeded; heartbeat also succeeded. The packaged Windows agent module was then tested against Cloudflare with the allowlisted origin override and `User-Agent: Personal-AI-Gateway/8.0`; both register and heartbeat returned HTTP 200 without forwarding the old Site bearer. The running service's origin was not changed, so it still polls the old ChatGPT Site.
 - Do not switch the Windows agent until the old Site's outstanding jobs are reconciled or preserved and a new authenticated ChatGPT MCP session has been verified.
 
-## ChatGPT client limitation — direct cutover blocked on Plus
+## ChatGPT client connection
 
-The current account is ChatGPT Plus. OpenAI's current Help Center says custom MCP server connections are available for Business and Enterprise/Edu, not Plus. The existing `Gateway Remote Probe` plugin is a Sites-generated app bound to the old `gateway-remote-probe.lilacstoat8192.chatgpt.site` app ID; updating its plugin archive does not retarget the underlying App binding. Therefore the Cloudflare Worker is deployed and ready, but this Plus account cannot directly add it as a new custom MCP app using the supported ChatGPT UI. Direct ChatGPT cutover requires an eligible Business/Enterprise/Edu workspace, or a separately maintained Sites-hosted compatibility app. Do not disable the old Site until a supported client connection has completed authenticated tool discovery and a `gw_status` call.
+The owner has already connected another custom MCP endpoint from the same ChatGPT Plus account. Do not treat the plan tier as a blocker or require a Business upgrade. Add the Cloudflare Worker as a separate custom MCP connection using the same account flow that already worked for the owner. The existing `Gateway Remote Probe` Sites plugin remains a separate rollback path and its app binding is not retargeted by editing the plugin archive. Do not disable the old Site until the new connection completes owner OAuth, discovers all 83 tools, and passes a read-only Gateway status call.
 
 ## Cloudflare resources — provisioned
 
@@ -58,7 +58,7 @@ The new Gateway schema is now created and verified by run 50090711729. No old Si
 
 ## Current verification (2026-12-17)
 
-- Gateway-Site regression suite: 12/12 passed.
+- Gateway-Site regression suite: 12/12 passed before the offline_access compatibility patch; the deployment workflow now reruns the full suite and verifies refresh-scope metadata.
 - Wrangler deploy --dry-run: passed using the actual provisioned D1 and KV IDs.
 - Dry-run bundle: 305.86 KiB, 71.25 KiB gzip.
 - Cloudflare bindings resolved as env.DB = gateway-remote-probe and env.OAUTH_KV = gateway-oauth-kv.
