@@ -22,7 +22,7 @@ The release checkpoint had the older st_nlink == 1 restriction. The live, Gemini
 
 ## Cloudflare transition readiness
 
-The Windows Provider Bridge candidate now supports the new Gateway Worker without changing its current default. Set `GATEWAY_REMOTE_PROBE_BASE` to `https://personal-ai-gateway.sharmayoussef.workers.dev/api/v1` only when the owner authorizes cutover. The default remains the existing ChatGPT Site endpoint. The actual agent module was tested against Cloudflare using the current DPAPI key: register and heartbeat both returned HTTP 200. The running service was not restarted or switched, and no old queued/leased jobs were migrated.
+The Windows Provider Bridge candidate supports the Cloudflare Gateway Worker through the allowlisted `GATEWAY_REMOTE_PROBE_BASE` override. The user-scope environment variable is now set to `https://personal-ai-gateway.sharmayoussef.workers.dev/api/v1`, and the scheduled task `AI Workspace Gateway Remote Probe` was restarted. Its live `state.json` reports `state=online` and the Cloudflare API base. The existing DPAPI device key is unchanged. The old ChatGPT Site remains available as rollback; old queued/leased/waiting/needs_review jobs were intentionally not migrated or replayed.
 
 ## Included components
 
@@ -52,10 +52,10 @@ These are separate scopes; do not add the counts together.
 
 - Gemini Connector is the already-deployed Cloudflare Worker and remains the Windows Provider Bridge origin.
 - Gemini D1 migrations 0000_provider through 0004_agent_task_broker_backfill were reported applied in the release checkpoint; all five AgentTaskBroker tables were present.
-- agent_task_broker_enabled=false remains intentional until the separate ChatGPT Gateway Cloudflare OAuth/MCP endpoint is deployed and both /mcp and /clone/mcp are verified.
+- agent_task_broker_enabled=false remains intentional until the first authenticated ChatGPT OAuth session discovers the 83 tools and completes upstream Meta-RPC calls against the deployed Cloudflare Gateway.
 - No live AgentTaskBroker task was dispatched in the release checkpoint.
-- Gateway-Site/ is a separate Cloudflare candidate. Its PROXY_ROUTES_VERIFIED gate must remain closed until live OAuth protection is verified.
-- Keep the existing ChatGPT Site and its D1 as rollback until the new Gateway endpoint, device registration, MCP discovery, and result recovery are verified.
+- Gateway-Site/ is the deployed Cloudflare Worker. Its `PROXY_ROUTES_VERIFIED=true` gate was enabled only after both MCP routes passed live OAuth protection checks; authenticated owner tool calls remain to be verified.
+- Keep the existing ChatGPT Site and its D1 as rollback until the new ChatGPT custom MCP connection completes OAuth, tool discovery, upstream result roundtrips, and status recovery.
 
 ## Excluded from this public source package
 
