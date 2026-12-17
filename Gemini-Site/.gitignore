@@ -1,3 +1,7 @@
 provider-bootstrap.*
 __pycache__/
 .env*
+.dev.vars*
+!.dev.vars.example
+.wrangler/
+node_modules/
