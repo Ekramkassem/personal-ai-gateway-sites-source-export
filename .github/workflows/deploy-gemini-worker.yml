@@ -23,11 +23,14 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v6
 
-      - name: Deploy Worker
+      - name: Deploy Worker and install existing bridge secret
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
           workingDirectory: Gemini-Site
+          secrets: |
+            BRIDGE_KEY
           command: deploy
+        env:
+          BRIDGE_KEY: ${{ secrets.BRIDGE_KEY }}

@@ -1,0 +1,37 @@
+name: Apply Gemini Connector D1 migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Select APPLY_MIGRATIONS only after confirming the target D1 database is the new empty gemini-task-connector database
+        required: true
+        type: choice
+        options:
+          - NO
+          - APPLY_MIGRATIONS
+        default: NO
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-task-connector-d1-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: ${{ github.event.inputs.confirm == 'APPLY_MIGRATIONS' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: List pending remote migrations, then apply them
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4"
+          workingDirectory: Gemini-Site
+          preCommands: wrangler d1 migrations list gemini-task-connector --remote
+          command: d1 migrations apply gemini-task-connector --remote --force
