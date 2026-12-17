@@ -19,16 +19,18 @@ The complete fresh-database migration chain is included:
 - `dist/.openai/drizzle/0004_agent_task_broker_backfill.sql` — 2,507 bytes; SHA-256 `a33ea63732260a217a96a1e25a6ca476cee3e3ceba7326ee0434f09f855fc942`.
 - `dist/.openai/drizzle/meta/_journal.json` — 1,475 bytes; SHA-256 `fcd63f4967132511e20b3fe3cf8e82a7b3e3ff9498f996de704aebbf398e3ed6`.
 
-Historical isolated local Miniflare D1 verification (2026-12-16): migrations 0000–0004 applied 5/5; Connector D1 + Worker v3 Node tests passed 68/68. The narrow AgentTaskBroker integration fixture also passed 1/1. These are local test results, not production database verification.
+The uploaded base migrations 0000–0002 were independently applied in an in-memory SQLite database in this handoff session; they created the expected five base tables and the gateway dispatch index. Historical isolated local Miniflare D1 verification (2026-12-16): migrations 0000–0004 applied 5/5; Connector D1 + Worker v3 Node tests passed 68/68. The narrow AgentTaskBroker integration fixture also passed 1/1. These are local test results, not production database verification.
 
-## First Cloudflare setup
-1. Create/select the target D1 database named `gemini-task-connector`.
-2. Copy its actual Cloudflare database ID into `wrangler.jsonc`, replacing `REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID`.
-3. Configure the Worker secret `BRIDGE_KEY` through Wrangler or the Cloudflare dashboard. Never commit its value.
-4. Before applying migrations to a new database, decide how the current ChatGPT Sites D1 data and owner-queue identity will be preserved/re-established. The source bundle has schema migrations, not a production data export.
-5. Only after the database/data plan is confirmed, apply the migration chain and deploy.
+## Manual GitHub Actions deployment
+The workflow `.github/workflows/deploy-gemini-worker.yml` is manual-only. It deploys only when someone explicitly runs it from GitHub Actions and enters `DEPLOY`.
+Before using it:
+1. Set GitHub repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+2. Create/select the target D1 database and replace the placeholder `database_id` in `wrangler.jsonc`.
+3. Configure Worker secret `BRIDGE_KEY` directly in Cloudflare. Do not commit its value or put it in workflow logs.
+4. Confirm how the existing ChatGPT Sites D1 data and owner-queue identity will be preserved/re-established. The source bundle contains schema migrations, not a production data export.
+5. Confirm the target database schema/migration history before running any remote migration command.
 
-Typical Wrangler commands after the target database ID is configured:
+The workflow does not apply D1 migrations or set Worker secrets; it only deploys the Worker. Typical Wrangler commands after the database is configured:
 ```powershell
 npx wrangler d1 migrations list gemini-task-connector --remote
 npx wrangler d1 migrations apply gemini-task-connector --remote
@@ -36,11 +38,11 @@ npx wrangler secret put BRIDGE_KEY
 npx wrangler deploy
 ```
 
-Do not run the migration command against a database containing existing data until its current schema and migration history have been inspected. No Cloudflare database has been created, no production data imported, no secret configured, and no Worker deployed by this export.
+Do not run migrations against a database containing existing data until its current schema and migration history have been inspected. No Cloudflare database has been created, no production data imported, no secret configured, and no Worker deployed by this export.
 
 ## Important limitations
 - This repository currently contains the Gemini Connector source export, not a complete export of the separate Gateway Site.
-- The configuration is a deployment template until a real D1 database ID is supplied.
+- The Wrangler config remains a template until a real D1 database ID is supplied.
 - AgentTaskBroker remains disabled in the local DPAPI configuration.
 - No secrets, bridge credentials, or DPAPI state are included.
 - The currently deployed ChatGPT Site remains unchanged.
