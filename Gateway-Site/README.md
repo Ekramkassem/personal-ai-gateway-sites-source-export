@@ -29,6 +29,10 @@ The Worker requires a GitHub OAuth login matching OWNER_GITHUB_LOGIN before issu
 - A shadow registration of `yosif-pc` into the new D1 using the existing DPAPI key succeeded; heartbeat also succeeded. The packaged Windows agent module was then tested against Cloudflare with the allowlisted origin override and `User-Agent: Personal-AI-Gateway/8.0`; both register and heartbeat returned HTTP 200 without forwarding the old Site bearer. The running service's origin was not changed, so it still polls the old ChatGPT Site.
 - Do not switch the Windows agent until the old Site's outstanding jobs are reconciled or preserved and a new authenticated ChatGPT MCP session has been verified.
 
+## ChatGPT client limitation — direct cutover blocked on Plus
+
+The current account is ChatGPT Plus. OpenAI's current Help Center says custom MCP server connections are available for Business and Enterprise/Edu, not Plus. The existing `Gateway Remote Probe` plugin is a Sites-generated app bound to the old `gateway-remote-probe.lilacstoat8192.chatgpt.site` app ID; updating its plugin archive does not retarget the underlying App binding. Therefore the Cloudflare Worker is deployed and ready, but this Plus account cannot directly add it as a new custom MCP app using the supported ChatGPT UI. Direct ChatGPT cutover requires an eligible Business/Enterprise/Edu workspace, or a separately maintained Sites-hosted compatibility app. Do not disable the old Site until a supported client connection has completed authenticated tool discovery and a `gw_status` call.
+
 ## Cloudflare resources — provisioned
 
 The dedicated resources were created successfully by GitHub Actions run 50089925799. The workflow verified the Cloudflare token and D1/KV read/write access before creating either resource.
