@@ -100,15 +100,17 @@ jobs:
             .issuer == $issuer and
             .authorization_endpoint == ($issuer + "/authorize") and
             .token_endpoint == ($issuer + "/oauth/token") and
-            (.scopes_supported | index("gateway:owner") != null)
-          ' >/dev/null || { echo "::error::OAuth authorization-server metadata is invalid"; exit 1; }
+            (.scopes_supported | index("gateway:owner") != null) and
+            (.scopes_supported | index("offline_access") != null)
+          ' >/dev/null || { echo "::error::OAuth authorization-server metadata is invalid or lacks offline_access"; exit 1; }
 
           resource_meta="$(curl -fsS "$base/.well-known/oauth-protected-resource")"
           echo "$resource_meta" | jq -e --arg resource "$base/" --arg issuer "$base" '
             .resource == $resource and
             (.authorization_servers | index($issuer) != null) and
-            (.scopes_supported | index("gateway:owner") != null)
-          ' >/dev/null || { echo "::error::Protected-resource metadata is invalid"; exit 1; }
+            (.scopes_supported | index("gateway:owner") != null) and
+            (.scopes_supported | index("offline_access") == null)
+          ' >/dev/null || { echo "::error::Protected-resource metadata is invalid or incorrectly requires offline_access"; exit 1; }
 
           for route in /mcp /clone/mcp; do
             headers="$(mktemp)"
