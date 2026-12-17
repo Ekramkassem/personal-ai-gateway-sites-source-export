@@ -1,0 +1,41 @@
+{
+    "version":  "7",
+    "dialect":  "sqlite",
+    "entries":  [
+                    {
+                        "idx":  0,
+                        "version":  "6",
+                        "when":  1797237000000,
+                        "tag":  "0000_provider",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  1,
+                        "version":  "6",
+                        "when":  1797237000001,
+                        "tag":  "0001_owner_queue",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  2,
+                        "version":  "6",
+                        "when":  1797355800000,
+                        "tag":  "0002_gateway_calls",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  3,
+                        "version":  "6",
+                        "when":  1797414160123,
+                        "tag":  "0003_agent_task_broker",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  4,
+                        "version":  "6",
+                        "when":  1797414160124,
+                        "tag":  "0004_agent_task_broker_backfill",
+                        "breakpoints":  true
+                    }
+                ]
+}
