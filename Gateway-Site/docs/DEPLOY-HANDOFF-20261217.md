@@ -14,8 +14,16 @@ The source package is split into Gateway-Site/, Gemini-Site/, and Windows-Gatewa
 - The two Gemini URL secrets point to the same current /gemini/q/ owner-queue URL because Gemini D1 has a single owner_queue slot.
 - GitHub OAuth Client ID and Client Secret are stored as THE_GITHUB_CLIENT_ID and THE_GITHUB_CLIENT_SECRET; deployment maps them to Worker bindings GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.
 - Gateway D1 migrations 0000_bridge.sql and 0001_operations.sql were applied successfully in run 50090711729; devices/jobs tables and jobs operation columns were verified. No old Site rows were imported.
-- Gateway Worker is deployed (version 8c881a94-5065-4b81-bfce-95c4f1889db8); deployment run 50098317380 passed all 13 steps including 10/10 tests, OAuth metadata, and both unauthenticated route challenges.
+- Gateway Worker is deployed (version f2903f7d-4305-4fc7-a51a-74e8e41468f9); deployment run 50099193584 passed all 13 steps including 10/10 tests, OAuth metadata, and both unauthenticated route challenges.
 - The existing ChatGPT Site and D1 remain active and must stay available as rollback.
+
+## Live endpoint
+
+- Connection 1: `https://personal-ai-gateway.sharmayoussef.workers.dev/mcp`
+- Connection 2: `https://personal-ai-gateway.sharmayoussef.workers.dev/clone/mcp`
+- OAuth issuer: `https://personal-ai-gateway.sharmayoussef.workers.dev`
+- Required scope: `gateway:owner`.
+- Proxy gate is enabled after live 401 + `WWW-Authenticate` verification on both routes. Authenticated `tools/list` and upstream `gw_*` calls have not yet been exercised with a real owner OAuth session.
 
 ## Steps
 
