@@ -123,6 +123,13 @@ jobs:
             echo "$route correctly rejected unauthenticated access with the owner OAuth challenge."
           done
 
+          device_status="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+            -H 'content-type: application/json' \
+            --data '{"device_id":"smoke-test"}' \
+            "$base/api/v1/register")"
+          test "$device_status" = "401" || { echo "::error::Expected device-key authentication on /api/v1/register, got HTTP $device_status"; exit 1; }
+          echo "Windows device API is routed to its DPAPI device-key authentication handler."
+
       - name: Deployment boundary summary
         run: |
           {
