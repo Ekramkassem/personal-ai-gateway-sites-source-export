@@ -7,8 +7,12 @@
     {
       "binding": "DB",
       "database_name": "gemini-task-connector",
-      "database_id": "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID",
+      "database_id": "4386a898-12da-458e-b8f8-6cb989e804f9",
       "migrations_dir": "dist/.openai/drizzle"
     }
+  ],
+  "account_id": "756836693310cf60123fea7f81b5cc16",
+  "compatibility_flags": [
+    "nodejs_compat"
   ]
 }
