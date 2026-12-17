@@ -20,6 +20,7 @@ const outputPath=p=>safePath(p)&&/\.(py|js|cjs|mjs|ts|tsx|jsx|cs|cpp|c|h|rs|go|j
 const st={type:"string"},integer={type:"integer",minimum:0}
 const tool=(name,description,properties,required)=>({name,description,inputSchema:{type:"object",properties:{task_id:st,...properties},required:["task_id",...required],additionalProperties:false}})
 export const queueTool={name:"get_next_task",description:"Return the currently assigned task, if any. No task is started by this call.",inputSchema:{type:"object",properties:{},additionalProperties:false}}
+export const unifiedTool={name:"gateway",description:"Unified dispatcher for all 91 authorized Gemini queue operations. Call operation 'catalog' to discover exact operation names and schemas. Otherwise pass one exact registered operation name and its arguments. Each call invokes only that operation through the existing handlers, validation, role checks and Gateway authorization. This tool can read or modify files, execute terminal and desktop actions, and change task state; it is not read-only. Gemini/Google approval prompts remain controlled by Gemini.",inputSchema:{type:"object",properties:{operation:{type:"string",minLength:1,maxLength:128,description:"Exact registered tool name, or 'catalog' to discover operations."},arguments:{type:"object",additionalProperties:true,description:"Arguments for the selected operation. For catalog: optional query and include_schemas."}},required:["operation"],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:true,idempotentHint:false,openWorldHint:true}}
 const gatewayToolNames=new Set(gatewayTools.map(x=>x.name))
 export const tools=[
  tool("get_task","Read the explicitly assigned task and its pinned input manifest.",{},[]),
@@ -255,13 +256,15 @@ async function handleBrokerRpc(db,env,a) {
  }
  const match=/^\/gemini\/c\/([a-f0-9]{64})\/mcp$/.exec(p)
  const queueMatch=/^\/gemini\/q\/([a-f0-9]{64})\/mcp$/.exec(p)
- if(p!=="/mcp"&&p!=="/gemini/mcp"&&!match&&!queueMatch)return json({error:"Not found"},404)
+ const unifiedMatch=/^\/gemini\/u\/([a-f0-9]{64})\/mcp$/.exec(p)
+ if(p!=="/mcp"&&p!=="/gemini/mcp"&&!match&&!queueMatch&&!unifiedMatch)return json({error:"Not found"},404)
  if(req.method==="GET"||req.method==="DELETE")return new Response(null,{status:405,headers:{Allow:"POST"}})
  if(req.method!=="POST")return new Response(null,{status:405})
  let row
  let queue=null
- if(queueMatch){
-  queue=await db.prepare("SELECT task_id,queue_hash FROM owner_queue WHERE slot=1 AND queue_hash=?").bind(await hash(queueMatch[1])).first()
+ if(queueMatch||unifiedMatch){
+  const queueCapability=queueMatch||unifiedMatch
+  queue=await db.prepare("SELECT task_id,queue_hash FROM owner_queue WHERE slot=1 AND queue_hash=?").bind(await hash(queueCapability[1])).first()
   if(!queue)return json({error:"Unknown queue"},404)
   if(queue.task_id)row=await db.prepare("SELECT * FROM tasks WHERE task_id=? AND disabled=0").bind(queue.task_id).first()
  }
@@ -274,11 +277,35 @@ async function handleBrokerRpc(db,env,a) {
  const err=(code,message)=>json({jsonrpc:"2.0",id:q?.id??null,error:{code,message}})
  if(q?.jsonrpc!=="2.0"||typeof q.method!=="string")return err(-32600,"Invalid JSON-RPC")
  if(!Object.hasOwn(q,"id"))return new Response(null,{status:202})
- if(q.method==="initialize")return rpc({protocolVersion:["2024-11-05","2025-03-26","2025-06-18"].includes(q.params?.protocolVersion)?q.params.protocolVersion:"2025-03-26",serverInfo:{name:"Gemini Task Connector",version:"1.0.0"},capabilities:{tools:{}}})
+ if(q.method==="initialize")return rpc({protocolVersion:["2024-11-05","2025-03-26","2025-06-18"].includes(q.params?.protocolVersion)?q.params.protocolVersion:"2025-03-26",serverInfo:{name:unifiedMatch?"Gemini Gateway Unified":"Gemini Task Connector",version:"1.0.0"},capabilities:{tools:{}}})
  if(q.method==="server/discover")return rpc({supportedVersions:["2026-07-28"],capabilities:{tools:{}}})
  if(q.method==="ping")return rpc({})
- if(q.method==="tools/list")return rpc({tools:queue?workerAdapter.listTools({isQueueRoute:true,taskTools:tools}):tools})
+ if(q.method==="tools/list")return rpc({tools:unifiedMatch?[unifiedTool]:queue?workerAdapter.listTools({isQueueRoute:true,taskTools:tools}):tools})
  if(q.method!=="tools/call")return err(-32601,"Method not found")
+ const resultError=message=>rpc({isError:true,content:[{type:"text",text:message}]})
+ if(unifiedMatch){
+  if(q.params?.name!=="gateway")return resultError("The unified endpoint exposes only the gateway tool.")
+  const envelope=q.params?.arguments
+  if(!exact(envelope,["operation"],["arguments"])||typeof envelope.operation!=="string"||!envelope.operation.trim())return resultError("Expected {operation, arguments?}.")
+  const operation=envelope.operation
+  const operationArgs=envelope.arguments??{}
+  if(!operationArgs||typeof operationArgs!=="object"||Array.isArray(operationArgs))return resultError("Operation arguments must be a JSON object.")
+  if(operation==="catalog"){
+   if(!exact(operationArgs,[],["query","include_schemas"]))return resultError("Catalog accepts only query and include_schemas.")
+   const query=operationArgs.query
+   const includeSchemas=operationArgs.include_schemas??false
+   if(query!==undefined&&(!utf(query)||!query.trim()||query.length>128))return resultError("Catalog query must contain 1-128 characters.")
+   if(typeof includeSchemas!=="boolean")return resultError("include_schemas must be boolean.")
+   const all=workerAdapter.listTools({isQueueRoute:true,taskTools:tools})
+   const selected=all.filter(t=>!query||t.name.toLowerCase().includes(query.toLowerCase())||(t.description||"").toLowerCase().includes(query.toLowerCase()))
+   const entries=selected.map(t=>({name:t.name,description:t.description||"",...(includeSchemas?{inputSchema:t.inputSchema}:{})}))
+   const data={total_tools_exposed:all.length,returned:entries.length,tools:entries,usage:"Call gateway with {operation:<exact name>,arguments:<matching arguments>}."}
+   return rpc({structuredContent:data,content:[{type:"text",text:JSON.stringify(data)}]})
+  }
+  const all=workerAdapter.listTools({isQueueRoute:true,taskTools:tools})
+  if(!all.some(t=>t.name===operation))return resultError("Unknown operation. Use gateway with operation='catalog' to discover registered tools.")
+  q.params={...q.params,name:operation,arguments:operationArgs}
+ }
  if(queue&&workerMetaRpcToolNames.has(q.params?.name)){
   const result=await workerAdapter.handleToolCall({
    db,queue,name:q.params.name,args:q.params?.arguments??{},now:Date.now(),roles:["peer"],agent:"gemini"
@@ -286,7 +313,7 @@ async function handleBrokerRpc(db,env,a) {
   return rpc(result)
  }
  const t=tools.find(x=>x.name===q.params?.name),a=q.params?.arguments
- const resultError=message=>rpc({isError:true,content:[{type:"text",text:message}]})
+
  if(queue&&(gatewayToolNames.has(q.params?.name)||q.params?.name==="gateway_call_cancel")){
   const result=q.params.name==="gateway_call_cancel"?await gatewayCallCancel(db,a,Date.now(),queue.queue_hash):await gatewayToolCall(db,q.params.name,a,Date.now(),queue.queue_hash)
   return rpc(result)
