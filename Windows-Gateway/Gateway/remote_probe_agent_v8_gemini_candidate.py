@@ -14,7 +14,10 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-BASE="https://gateway-remote-probe.lilacstoat8192.chatgpt.site/api/v1"
+DEFAULT_BASE="https://gateway-remote-probe.lilacstoat8192.chatgpt.site/api/v1"
+CLOUDFLARE_BASE="https://personal-ai-gateway.sharmayoussef.workers.dev/api/v1"
+BASE=os.environ.get("GATEWAY_REMOTE_PROBE_BASE",DEFAULT_BASE).rstrip("/")
+if BASE not in {DEFAULT_BASE,CLOUDFLARE_BASE}:raise ValueError("Unapproved Gateway origin")
 DEVICE="yosif-pc"
 ENDPOINTS={"register","heartbeat","poll","result","status","self-test"}
 CAP=65536
@@ -74,10 +77,13 @@ class Bridge:
         if endpoint not in ENDPOINTS or not isinstance(body,dict) or "device_id" in body:raise ValueError("Invalid endpoint request")
         raw=json.dumps({"device_id":DEVICE,**body},ensure_ascii=False).encode()
         if len(raw)>CAP:raise ValueError("Request too large")
-        request=urllib.request.Request(BASE+"/"+endpoint,data=raw,method="POST",headers={
+        headers={
             "Content-Type":"application/json",
-            "OAI-Sites-Authorization":"Bearer "+self.credentials["site"],
-            "X-Device-Key":self.credentials["device"]})
+            "User-Agent":"Personal-AI-Gateway/8.0",
+            "X-Device-Key":self.credentials["device"]}
+        if BASE==DEFAULT_BASE:
+            headers["OAI-Sites-Authorization"]="Bearer "+self.credentials["site"]
+        request=urllib.request.Request(BASE+"/"+endpoint,data=raw,method="POST",headers=headers)
         started=time.monotonic()
         with self.opener.open(request,timeout=8) as response:
             result=response.read(CAP+1)
