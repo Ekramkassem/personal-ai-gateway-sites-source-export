@@ -25,6 +25,12 @@ The source package is split into Gateway-Site/, Gemini-Site/, and Windows-Gatewa
 - Required scope: `gateway:owner`.
 - Proxy gate is enabled after live 401 + `WWW-Authenticate` verification on both routes. Authenticated `tools/list` and upstream `gw_*` calls have not yet been exercised with a real owner OAuth session.
 
+## Windows device registration
+
+- `/api/v1/*` is routed to the device-key handler separately from OAuth MCP routes.
+- `yosif-pc` was registered in the new Gateway D1 with its existing DPAPI device key; `register` and `heartbeat` both returned HTTP 200. The raw key was not printed or copied into source.
+- The live Windows agent still uses the old ChatGPT Site origin. No cutover has occurred and no old queued/leased jobs were copied.
+
 ## Steps
 
 1. Gateway D1 schema migration is complete (run 50090711729). It created only the new empty schema; it did not copy data from the old Site.
@@ -33,7 +39,7 @@ The source package is split into Gateway-Site/, Gemini-Site/, and Windows-Gatewa
    - Callback: https://personal-ai-gateway.sharmayoussef.workers.dev/callback
    - Scope: read:user
    Its Client ID and Client Secret are already stored in repository Actions secrets named THE_GITHUB_CLIENT_ID and THE_GITHUB_CLIENT_SECRET.
-3. Deployment run 50098317380 completed successfully. OAuth discovery and both MCP 401 challenges were verified on the live Worker.
+3. Deployment run 50100735059 completed successfully with 12/12 tests. OAuth discovery, both MCP 401 challenges, and the device API route were verified on the live Worker.
 4. PROXY_ROUTES_VERIFIED=true is now enabled after the live route-protection checks. Authenticated owner OAuth and upstream Meta-RPC calls still need an end-to-end session test.
 5. Do not switch the Windows Gateway origin yet. First preserve/export old Site D1 devices and jobs, or verify a same-key re-registration procedure. Preserve queued, leased, and incomplete jobs; do not replay uncertain mutations.
 6. After connecting ChatGPT to the new endpoint, verify owner-only token issuance, both MCP routes, the expected 83 tools, Windows heartbeat, and read-only status.
