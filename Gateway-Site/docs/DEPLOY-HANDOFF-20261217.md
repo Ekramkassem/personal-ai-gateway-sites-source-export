@@ -25,6 +25,13 @@ The source package is split into Gateway-Site/, Gemini-Site/, and Windows-Gatewa
 - Required scope: `gateway:owner`.
 - Proxy gate is enabled after live 401 + `WWW-Authenticate` verification on both routes. Authenticated `tools/list` and upstream `gw_*` calls have not yet been exercised with a real owner OAuth session.
 
+## ChatGPT custom MCP availability blocker
+
+- The current account is ChatGPT Plus. OpenAI Help Center currently limits direct custom MCP server connections to Business and Enterprise/Edu plans.
+- The existing `Gateway Remote Probe` plugin is a Sites-generated App binding pointing to `gateway-remote-probe.lilacstoat8192.chatgpt.site`. Plugin archive updates preserve that binding and cannot retarget it to the Cloudflare Worker.
+- The Cloudflare Worker is deployed and its OAuth metadata is live, but direct ChatGPT custom MCP connection cannot be completed on the current Plus plan through the supported UI. Use an eligible Business/Enterprise/Edu workspace or maintain a Sites-hosted compatibility app. Keep the old Site active until a supported client has completed owner OAuth, discovered the 83 tools, and passed a read-only `gw_status` call.
+- GitHub OAuth callback URI matches `/callback`; the GitHub app has not yet completed a user authorization. Wildcard matching was enabled in the GitHub app settings; turn it off as a hardening step before production authorization.
+
 ## Windows agent compatibility
 
 - The packaged Windows agent supports `GATEWAY_REMOTE_PROBE_BASE` with a strict allowlist. Its default remains the existing ChatGPT Site `/api/v1` URL.
