@@ -18,6 +18,7 @@ class UniversalCodingEngineTests(unittest.TestCase):
             self.assertEqual(result["project_name"], "tmp" if root.name == "tmp" else root.name)
             self.assertIn("package.json", result["manifests"])
             self.assertEqual(result["source_file_count"], 1)
+            self.assertEqual(result["test_candidates"], [])
             self.assertEqual(result["files"][0]["path"], "src/main.py")
 
     def test_classification_selects_fast_standard_and_deep(self):
