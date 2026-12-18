@@ -103,6 +103,8 @@ def discover_project(root: str | os.PathLike[str], *, max_files: int = MAX_FILES
                     size = p.stat().st_size
                 except OSError:
                     continue
+                if size > MAX_FILE_BYTES:
+                    continue
                 files.append({"path": rel, "bytes": size, "extension": ext})
                 languages[ext] = languages.get(ext, 0) + 1
                 if re.search(r"(^|/)(test|tests|__tests__)(/|$)|(^|/)[^/]*(test|spec)\\.", rel, re.I):
@@ -143,7 +145,7 @@ def classify_task(description: str) -> dict[str, Any]:
         budget = {"max_steps": 12, "max_parallel_groups": 3, "verification": "targeted_plus_regression"}
     else:
         tier = "fast"
-        budget = {"max_steps": 5, "max_parallel_groups": 1, "verification": "focused"}
+        budget = {"max_steps": 7, "max_parallel_groups": 1, "verification": "focused"}
     return {"tier": tier, "budget": budget, "description_sha256": hashlib.sha256(description.encode()).hexdigest()}
 
 
