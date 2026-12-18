@@ -12,13 +12,14 @@ class UniversalCodingEngineTests(unittest.TestCase):
             (root / "package.json").write_text('{"name":"sample"}', encoding="utf-8")
             (root / "src").mkdir()
             (root / "src" / "main.py").write_text("print('ok')", encoding="utf-8")
+            (root / "src" / "main_test.py").write_text("assert True", encoding="utf-8")
             (root / "node_modules").mkdir()
             (root / "node_modules" / "ignored.js").write_text("ignored", encoding="utf-8")
             result = engine.discover_project(root)
             self.assertEqual(result["project_name"], "tmp" if root.name == "tmp" else root.name)
             self.assertIn("package.json", result["manifests"])
             self.assertEqual(result["source_file_count"], 1)
-            self.assertEqual(result["test_candidates"], [])
+            self.assertEqual(result["test_candidates"], ["src/main_test.py"])
             self.assertEqual(result["files"][0]["path"], "src/main.py")
 
     def test_classification_selects_fast_standard_and_deep(self):
@@ -52,6 +53,10 @@ class UniversalCodingEngineTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     engine.record_step(sid, first, "completed", {"duplicate": True})
                 self.assertEqual(engine.get_session(sid)["receipts"]["steps"][0]["step_id"], first)
+                failed = plan["steps"][1]["id"]
+                engine.record_step(sid, failed, "failed", {"error": "synthetic"})
+                with self.assertRaises(ValueError):
+                    engine.record_step(sid, plan["steps"][2]["id"], "completed", {"should_not_run": True})
             finally:
                 engine.STATE_DIR, engine.DB = old_dir, old_db
 
