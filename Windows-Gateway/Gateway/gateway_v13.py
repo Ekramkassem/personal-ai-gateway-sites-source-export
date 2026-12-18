@@ -17,6 +17,9 @@ from parallel_managed_mcp import register as register_parallel_managed
 register_parallel_managed(mcp)
 from advanced_workspace_mcp import register as register_advanced_workspace
 register_advanced_workspace(mcp)
+from universal_coding_engine_mcp import register as register_universal_coding
+register_universal_coding(mcp)
+
 if __name__=="__main__":
     if sys.argv[1:]:raise SystemExit(2)
     mcp.run(transport="stdio")
