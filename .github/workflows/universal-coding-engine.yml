@@ -7,6 +7,8 @@ on:
     paths:
       - 'Windows-Gateway/Gateway/universal_coding_engine.py'
       - 'Windows-Gateway/Gateway/universal_coding_engine_test.py'
+      - 'Windows-Gateway/Gateway/universal_coding_engine_mcp.py'
+      - 'Windows-Gateway/Gateway/gateway_v13.py'
       - '.github/workflows/universal-coding-engine.yml'
   pull_request:
     branches:
