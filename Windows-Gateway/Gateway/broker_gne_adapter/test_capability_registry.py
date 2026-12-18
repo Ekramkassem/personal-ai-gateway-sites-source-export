@@ -33,8 +33,8 @@ class CapabilityRegistryTests(unittest.TestCase):
         self.unknown = TrustedPrincipal(principal_id=self.unknown_id, role="peer", agent_id="chatgpt")
         self.missing = TrustedPrincipal(principal_id="", role="peer", agent_id="chatgpt")
 
-    def test_canonical_19_tools_loaded(self) -> None:
-        self.assertEqual(len(CANONICAL_GNE_TOOLS), 19)
+    def test_canonical_25_tools_loaded(self) -> None:
+        self.assertEqual(len(CANONICAL_GNE_TOOLS), 25)
 
     def test_mapped_principals_get_rw_and_terminal_on_bound_user_root(self) -> None:
         for principal in (self.p1, self.p2, self.p3):
@@ -90,7 +90,7 @@ class CapabilityRegistryTests(unittest.TestCase):
                     )
                 )
 
-    def test_gemini_profile_gets_all_19_gne_tools_on_bound_rw_terminal_root(self) -> None:
+    def test_gemini_profile_gets_all_25_gne_tools_on_bound_rw_terminal_root(self) -> None:
         for op in CANONICAL_GNE_TOOLS:
             with self.subTest(operation=op):
                 self.assertTrue(
