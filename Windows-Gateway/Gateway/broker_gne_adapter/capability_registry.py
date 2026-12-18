@@ -10,8 +10,8 @@ from gne.fastmcp_adapter import TOOL_SPECS
 
 from .contract import PEER_ALLOWED_GNE_TOOLS, TrustedPrincipal
 
-if len(TOOL_SPECS) != 19:
-    raise RuntimeError(f"Expected 19 canonical GNE tools in TOOL_SPECS, found {len(TOOL_SPECS)}")
+if len(TOOL_SPECS) != 25:
+    raise RuntimeError(f"Expected 25 canonical GNE tools in TOOL_SPECS, found {len(TOOL_SPECS)}")
 
 CANONICAL_GNE_TOOLS: frozenset[str] = frozenset(TOOL_SPECS.keys())
 
@@ -121,7 +121,7 @@ def parse_principal_bindings(raw: Mapping[str, Any] | None) -> dict[str, Princip
 
 
 class CapabilityRegistry:
-    """Centralized capability policy/registry for all 19 canonical GNE tools."""
+    """Centralized capability policy/registry for all 25 canonical GNE tools."""
 
     def __init__(
         self,
