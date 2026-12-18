@@ -1,6 +1,12 @@
 name: Deploy Gemini UICE Preview Worker
 
 on:
+  push:
+    branches:
+      - uice-gne-unified-20261218
+    paths:
+      - 'Gemini-Site/**'
+      - '.github/workflows/deploy-gemini-worker-uice-preview.yml'
   workflow_dispatch:
     inputs:
       confirm:
