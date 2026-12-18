@@ -52,6 +52,10 @@ class AcceptanceConformanceTests(unittest.TestCase):
             ("gne_fs_read", {"path": "src/python_utils.py"}),
             ("gne_fs_read_multi", {"paths": ["src/python_utils.py"]}),
             ("gne_fs_list", {"path": "src", "include_hidden": False, "follow_symlinks": False}),
+            ("gne_coding_project_discover", {"project_root": "src", "max_files": 10}),
+            ("gne_coding_task_classify", {"description": "smoke test"}),
+            ("gne_coding_plan_build", {"description": "smoke test", "project_name": "sample"}),
+            ("gne_coding_session_status", {"session_id": "1" * 32}),
         ]
         self.assertEqual({op for op, _ in matrix}, set(PEER_ALLOWED_GNE_TOOLS))
 
@@ -62,6 +66,9 @@ class AcceptanceConformanceTests(unittest.TestCase):
                 self.assertTrue(Path(sanitized["path"]).is_relative_to(self.root_dir))
             if "paths" in args:
                 self.assertTrue(Path(sanitized["paths"][0]).is_relative_to(self.root_dir))
+            if "project_root" in args:
+                self.assertTrue(Path(sanitized["project_root"]).is_absolute())
+                self.assertTrue(Path(sanitized["project_root"]).is_relative_to(self.root_dir))
 
     def test_real_gne_dispatch_receives_sanitized_abs_path_and_denial_blocks_invoke(self) -> None:
         observed: list[tuple[str, dict[str, str | None]]] = []

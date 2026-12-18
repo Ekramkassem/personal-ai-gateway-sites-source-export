@@ -251,7 +251,36 @@ export const GNE_TOOL_SCHEMAS = Object.freeze({
     },
     additionalProperties: false,
   },
-
+  gne_coding_project_discover: {
+    type: 'object', required: ['project_root'],
+    properties: { project_root: { type: 'string', minLength: 1, maxLength: 512 }, max_files: { type: 'integer', minimum: 1, maximum: 2500 } },
+    additionalProperties: false,
+  },
+  gne_coding_task_classify: {
+    type: 'object', required: ['description'],
+    properties: { description: { type: 'string', minLength: 1, maxLength: 8192 } },
+    additionalProperties: false,
+  },
+  gne_coding_plan_build: {
+    type: 'object', required: ['description', 'project_name'],
+    properties: { description: { type: 'string', minLength: 1, maxLength: 8192 }, project_name: { type: 'string', minLength: 1, maxLength: 256 } },
+    additionalProperties: false,
+  },
+  gne_coding_session_create: {
+    type: 'object', required: ['project_root', 'description', 'plan'],
+    properties: { project_root: { type: 'string', minLength: 1, maxLength: 512 }, description: { type: 'string', minLength: 1, maxLength: 8192 }, plan: { type: 'object', additionalProperties: true } },
+    additionalProperties: false,
+  },
+  gne_coding_session_status: {
+    type: 'object', required: ['session_id'],
+    properties: { session_id: { type: 'string', minLength: 1, maxLength: 128 } },
+    additionalProperties: false,
+  },
+  gne_coding_session_record: {
+    type: 'object', required: ['session_id', 'step_id', 'state', 'receipt'],
+    properties: { session_id: { type: 'string', minLength: 1, maxLength: 128 }, step_id: { type: 'string', minLength: 1, maxLength: 128 }, state: { type: 'string', enum: ['completed', 'failed', 'blocked'] }, receipt: { type: 'object', additionalProperties: true } },
+    additionalProperties: false,
+  },
 });
 
 const GNE_MUTATING_TOOL_NAMES = new Set([
@@ -265,6 +294,8 @@ const GNE_MUTATING_TOOL_NAMES = new Set([
   'gne_term_interact',
   'gne_term_terminate',
   'gne_process_kill',
+  'gne_coding_session_create',
+  'gne_coding_session_record',
 ]);
 
 const GNE_TOOL_DESCRIPTIONS = Object.freeze({
@@ -287,9 +318,16 @@ const GNE_TOOL_DESCRIPTIONS = Object.freeze({
   gne_term_terminate: 'Terminate a local terminal session; requires a matching local terminal grant.',
   gne_process_list: 'List local processes; requires a matching local process grant.',
   gne_process_kill: 'Terminate a local process; requires a matching local process grant.',
+  gne_coding_project_discover: 'Discover a local project under the authenticated Windows root.',
+  gne_coding_task_classify: 'Classify a coding request without invoking another model.',
+  gne_coding_plan_build: 'Build a deterministic model-neutral coding plan.',
+  gne_coding_session_create: 'Create a durable coding session checkpoint; requires the local write grant.',
+  gne_coding_session_status: 'Read a coding session checkpoint and receipts.',
+  gne_coding_session_record: 'Record a coding step receipt; requires the local write grant.',
 });
 
 function categorizeGneOp(op) {
+  if (op.startsWith('gne_coding_')) return 'code';
   if (op.startsWith('gne_fs_')) return 'host_file';
   if (op.startsWith('gne_search_')) return 'code';
   if (op.startsWith('gne_term_')) return 'host_terminal';

@@ -60,6 +60,12 @@ TOOL_ANNOTATIONS: dict[str, dict[str, bool]] = {
     "gne_term_terminate": _DESTRUCTIVE,
     "gne_process_list": _READ_ONLY,
     "gne_process_kill": _DESTRUCTIVE,
+    "gne_coding_project_discover": _READ_ONLY,
+    "gne_coding_task_classify": _READ_ONLY,
+    "gne_coding_plan_build": _READ_ONLY,
+    "gne_coding_session_create": _MUTATE,
+    "gne_coding_session_status": _READ_ONLY,
+    "gne_coding_session_record": _MUTATE,
 }
 
 # name: (description, ordered parameters)
@@ -121,6 +127,19 @@ TOOL_SPECS: dict[str, tuple[str, list[tuple[str, Any, Any]]]] = {
         ("pid", _bounded(int, ge=5), EMPTY), ("create_time", _bounded(float, gt=0.0), EMPTY),
         ("tree", bool, False), ("force", bool, False),
         ("grace_seconds", _bounded(float, ge=0.0, le=60.0), 0.5), ("tolerance_seconds", _bounded(float, ge=0.0, le=60.0), 0.5)]),
+    "gne_coding_project_discover": ("Read-only bounded discovery of a project under the trusted Windows root.", [
+        ("project_root", str, EMPTY), ("max_files", _bounded(int, ge=1, le=2500), 2500)]),
+    "gne_coding_task_classify": ("Classify a coding request as fast, standard, or deep without calling another model.", [
+        ("description", str, EMPTY)]),
+    "gne_coding_plan_build": ("Build a deterministic model-neutral coding workflow plan.", [
+        ("description", str, EMPTY), ("project_name", str, EMPTY)]),
+    "gne_coding_session_create": ("Create a durable coding session checkpoint in the local Gateway state store.", [
+        ("project_root", str, EMPTY), ("description", str, EMPTY), ("plan", dict[str, Any], EMPTY)]),
+    "gne_coding_session_status": ("Read a coding session checkpoint and its receipts.", [
+        ("session_id", str, EMPTY)]),
+    "gne_coding_session_record": ("Record a coding step receipt; states: completed, failed, blocked.", [
+        ("session_id", str, EMPTY), ("step_id", str, EMPTY),
+        ("state", Literal["completed", "failed", "blocked"], EMPTY), ("receipt", dict[str, Any], EMPTY)]),
 }
 
 

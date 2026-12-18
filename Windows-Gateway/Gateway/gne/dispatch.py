@@ -28,6 +28,12 @@ DISPATCH: dict[str, tuple[str, str]] = {
     "gne_term_terminate": ("terminal", "terminate_session"),
     "gne_process_list": ("proc", "list_processes"),
     "gne_process_kill": ("proc", "kill_process"),
+    "gne_coding_project_discover": ("coding", "coding_project_discover"),
+    "gne_coding_task_classify": ("coding", "coding_task_classify"),
+    "gne_coding_plan_build": ("coding", "coding_plan_build"),
+    "gne_coding_session_create": ("coding", "coding_session_create"),
+    "gne_coding_session_status": ("coding", "coding_session_status"),
+    "gne_coding_session_record": ("coding", "coding_session_record"),
 }
 
 

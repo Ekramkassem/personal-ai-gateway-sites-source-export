@@ -1,0 +1,71 @@
+name: Deploy Gemini UICE Preview Worker
+
+on:
+  push:
+    branches:
+      - uice-gne-unified-20261218
+    paths:
+      - 'Gemini-Site/**'
+      - '.github/workflows/deploy-gemini-worker-uice-preview.yml'
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type DEPLOY_PREVIEW to publish the UICE branch as an isolated preview Worker
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-task-connector-uice-preview
+  cancel-in-progress: false
+
+jobs:
+  deploy-preview:
+    if: ${{ github.event_name == 'push' || github.event.inputs.confirm == 'DEPLOY_PREVIEW' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the UICE candidate branch
+        uses: actions/checkout@v6
+        with:
+          ref: uice-gne-unified-20261218
+
+      - name: Check required deployment secrets without printing them
+        env:
+          BRIDGE_KEY: ${{ secrets.BRIDGE_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$BRIDGE_KEY" || { echo "::error::BRIDGE_KEY is missing"; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN is missing"; exit 1; }
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unified MCP regression tests
+        run: node --experimental-default-type=module --test Gemini-Site/tests/unified-mcp.test.mjs
+
+      - name: Run AgentTaskBroker and GNE Worker integration regression
+        run: node --experimental-default-type=module --test Gemini-Site/tests/edge_broker_d1/meta_rpc_d1_worker_integration.test.mjs
+
+      - name: Validate isolated preview Worker bundle
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4.175.0"
+          workingDirectory: Gemini-Site
+          command: deploy --dry-run --name gemini-task-connector-uice-preview
+
+      - name: Deploy isolated preview Worker and install bridge secret
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4.175.0"
+          workingDirectory: Gemini-Site
+          secrets: |
+            BRIDGE_KEY
+          command: deploy --name gemini-task-connector-uice-preview
+        env:
+          BRIDGE_KEY: ${{ secrets.BRIDGE_KEY }}

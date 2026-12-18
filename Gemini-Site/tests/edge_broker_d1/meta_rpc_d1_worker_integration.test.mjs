@@ -163,10 +163,36 @@ test('Worker v3 + actual Gateway registry + MetaRpcD1BrokerPort: queue route pre
     args: { category: 'gne', include_schemas: true },
   });
   assert.equal(gneCatalog.structuredContent.count, Object.keys(GNE_TOOL_SCHEMAS).length);
+  assert.equal(
+    GNE_TOOL_SCHEMAS.gne_coding_project_discover.properties.max_files.maximum,
+    2500,
+  );
   const statTool = gneCatalog.structuredContent.tools.find((tool) => tool.name === 'gne_fs_stat');
   assert.equal(statTool.scope, 'brokered_gne');
   assert.equal(statTool.mutating, false);
   assert.deepEqual(statTool.input_schema.required, ['path']);
+
+  const uiceNames = [
+    'gne_coding_project_discover',
+    'gne_coding_task_classify',
+    'gne_coding_plan_build',
+    'gne_coding_session_create',
+    'gne_coding_session_status',
+    'gne_coding_session_record',
+  ];
+  for (const name of uiceNames) {
+    const tool = gneCatalog.structuredContent.tools.find((entry) => entry.name === name);
+    assert.ok(tool, `missing brokered UICE tool: ${name}`);
+    assert.equal(tool.scope, 'brokered_gne');
+    assert.equal(tool.local_policy_enforced, true);
+  }
+  assert.equal(gneCatalog.structuredContent.tools.find((entry) => entry.name === 'gne_coding_session_create').mutating, true);
+  assert.equal(gneCatalog.structuredContent.tools.find((entry) => entry.name === 'gne_coding_session_record').mutating, true);
+  assert.equal(gneCatalog.structuredContent.tools.find((entry) => entry.name === 'gne_coding_session_status').mutating, false);
+  assert.deepEqual(
+    gneCatalog.structuredContent.tools.find((entry) => entry.name === 'gne_coding_project_discover').input_schema.required,
+    ['project_root'],
+  );
 
   const hostFileCatalog = await adapter.handleToolCall({
     db, queue, name: 'gw_catalog', roles: ['peer'], agent: 'gemini', now: nowMs,
@@ -179,6 +205,40 @@ test('Worker v3 + actual Gateway registry + MetaRpcD1BrokerPort: queue route pre
     args: { query: 'gne_fs_stat' },
   });
   assert.equal(queryCatalog.structuredContent.count, 1);
+
+  // A GNE gw_call must create a real D1 AgentTaskBroker task, not gateway_calls.
+  const uiceBrokerCall = await adapter.handleToolCall({
+    db, queue, name: 'gw_call', roles: ['peer'], agent: 'gemini', now: nowMs,
+    args: {
+      tool_name: 'gne_coding_task_classify',
+      arguments: { description: 'UICE AgentTaskBroker integration regression' },
+      idempotency_key: 'stage2:worker:d1:uice-gne:001',
+      correlation: { correlation_id: 'corr:worker:d1:uice-gne:001', hop_count: 0, max_hops: 4 },
+    },
+  });
+  assert.equal(uiceBrokerCall.isError, undefined);
+  assert.equal(uiceBrokerCall.structuredContent.ok, true);
+  assert.equal(uiceBrokerCall.structuredContent.plane, 'd1_broker_port');
+  const uiceTaskId = uiceBrokerCall.structuredContent.result.task.task_id;
+  assert.match(uiceTaskId, /^[0-9a-f]{32}$/);
+  assert.equal(uiceBrokerCall.structuredContent.result.task.state, 'queued');
+  assert.equal(uiceBrokerCall.structuredContent.result.task.target_agent, 'chatgpt');
+
+  const uiceTaskStatus = await adapter.handleToolCall({
+    db, queue, name: 'gw_job_status', roles: ['peer'], agent: 'gemini', now: nowMs,
+    args: { job_id: uiceTaskId },
+  });
+  assert.equal(uiceTaskStatus.structuredContent.result.state, 'queued');
+
+  const uiceTaskCancelled = await adapter.handleToolCall({
+    db, queue, name: 'gw_call', roles: ['peer'], agent: 'gemini', now: nowMs,
+    args: {
+      tool_name: 'agent_task_cancel',
+      arguments: { task_id: uiceTaskId, reason: 'Synthetic integration test cleanup.' },
+      idempotency_key: 'stage2:worker:d1:uice-gne:cancel',
+    },
+  });
+  assert.equal(uiceTaskCancelled.structuredContent.result.state, 'cancelled');
 
   const legacy = await adapter.handleToolCall({
     db, queue, name: 'gw_call', roles: ['peer'], agent: 'gemini', now: nowMs,
