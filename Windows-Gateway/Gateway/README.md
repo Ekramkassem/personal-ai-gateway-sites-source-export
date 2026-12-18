@@ -23,3 +23,16 @@ Use the Python runtime configured for the Gateway host. Focused suites:
 - python -m unittest gne_fastmcp_adapter_smoke_test -v
 
 See RELEASE-CANDIDATE-STATUS-20261217.md for the exact release status and known verification limits.
+
+
+## Universal Instant Coding Engine (additive, in development)
+
+- `universal_coding_engine.py` provides project-agnostic project discovery, adaptive task classification, deterministic workflow skeletons, and durable session receipts.
+- It is intentionally model-neutral: it does not select, invoke, or route any model. GPT-6.2 Instant remains the user's chosen reasoning model in ChatGPT.
+- Execution is delegated to existing Gateway V13 / GNE capabilities; this first increment does not add a second execution daemon or alter MCP endpoints.
+- Project discovery is bounded and read-only. It skips common generated/dependency folders and inventories source paths/manifests/test candidates without reading file contents.
+- Session checkpoints are stored separately under `Memory/UniversalCoding/sessions.sqlite3`.
+- Windows CI validates compilation and focused unit tests.
+- This branch is isolated; no production deployment, MCP registration, existing feature replacement, or database migration is included yet.
+
+The intended workflow is: discover project -> classify task -> build context -> plan -> execute through existing GNE/workspace tools -> verify -> persist receipts. Task-specific plans and acceptance criteria remain owned by the active reasoning model; the engine supplies bounded state and execution infrastructure.
