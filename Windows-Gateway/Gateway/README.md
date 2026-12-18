@@ -28,6 +28,7 @@ See RELEASE-CANDIDATE-STATUS-20261217.md for the exact release status and known 
 ## Universal Instant Coding Engine (additive, in development)
 
 - `universal_coding_engine.py` provides project-agnostic project discovery, adaptive task classification, deterministic workflow skeletons, and durable session receipts.
+- `universal_coding_engine_mcp.py` exposes six additive MCP operations: project discovery, task classification, plan building, session creation, session status, and receipt recording. Gateway V13 registers these tools without changing existing tool implementations.
 - It is intentionally model-neutral: it does not select, invoke, or route any model. GPT-6.2 Instant remains the user's chosen reasoning model in ChatGPT.
 - Execution is delegated to existing Gateway V13 / GNE capabilities; this first increment does not add a second execution daemon or alter MCP endpoints.
 - Project discovery is bounded and read-only. It skips common generated/dependency folders and inventories source paths/manifests/test candidates without reading file contents.
