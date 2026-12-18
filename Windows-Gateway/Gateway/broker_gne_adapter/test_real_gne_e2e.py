@@ -25,6 +25,8 @@ class RealGneEndToEndTests(unittest.TestCase):
         self.outside_dir = Path(self._tmp_out.name).resolve()
 
         (self.root_dir / "hello.txt").write_text("line1\nline2\n", encoding="utf-8")
+        (self.root_dir / "src").mkdir()
+        (self.root_dir / "src" / "main.py").write_text("print(1)\n", encoding="utf-8")
         (self.root_dir / "second.txt").write_text("alpha\nbeta\n", encoding="utf-8")
         (self.outside_dir / "outside.txt").write_text("outside_secret\n", encoding="utf-8")
 
@@ -34,7 +36,7 @@ class RealGneEndToEndTests(unittest.TestCase):
         })
         _bindings = {
             "prin_" + ("a" * 32): {"profile_id": "chatgpt1", "allowed_roots": {"root_ws": {"access": "rw", "terminal": False}}},
-            "prin_" + ("b" * 32): {"profile_id": "gemini", "allowed_roots": {"root_ws": {"access": "r", "terminal": False}}},
+            "prin_" + ("b" * 32): {"profile_id": "gemini", "allowed_roots": {"root_ws": {"access": "rw", "terminal": False}}},
         }
         self.adapter = GwCallGneAdapter(self.broker, policy_guard=self.policy, principal_bindings=_bindings)
         self.peer_chatgpt = TrustedPrincipal(principal_id="prin_" + ("a" * 32), role="peer", agent_id="chatgpt")
