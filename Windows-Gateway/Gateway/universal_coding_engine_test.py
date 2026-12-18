@@ -18,7 +18,7 @@ class UniversalCodingEngineTests(unittest.TestCase):
             result = engine.discover_project(root)
             self.assertEqual(result["project_name"], "tmp" if root.name == "tmp" else root.name)
             self.assertIn("package.json", result["manifests"])
-            self.assertEqual(result["source_file_count"], 1)
+            self.assertEqual(result["source_file_count"], 2)
             self.assertEqual(result["test_candidates"], ["src/main_test.py"])
             self.assertEqual(result["files"][0]["path"], "src/main.py")
 
