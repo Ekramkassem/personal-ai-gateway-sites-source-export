@@ -128,7 +128,7 @@ TOOL_SPECS: dict[str, tuple[str, list[tuple[str, Any, Any]]]] = {
         ("tree", bool, False), ("force", bool, False),
         ("grace_seconds", _bounded(float, ge=0.0, le=60.0), 0.5), ("tolerance_seconds", _bounded(float, ge=0.0, le=60.0), 0.5)]),
     "gne_coding_project_discover": ("Read-only bounded discovery of a project under the trusted Windows root.", [
-        ("project_root", str, EMPTY), ("max_files", _bounded(int, ge=1, le=25000), 2500)]),
+        ("project_root", str, EMPTY), ("max_files", _bounded(int, ge=1, le=2500), 2500)]),
     "gne_coding_task_classify": ("Classify a coding request as fast, standard, or deep without calling another model.", [
         ("description", str, EMPTY)]),
     "gne_coding_plan_build": ("Build a deterministic model-neutral coding workflow plan.", [
