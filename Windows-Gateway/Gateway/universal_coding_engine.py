@@ -232,6 +232,8 @@ def record_step(session_id: str, step_id: str, state: str, receipt: dict[str, An
     if not isinstance(receipt, dict) or len(json.dumps(receipt)) > 65536:
         raise ValueError("Receipt must be a bounded object")
     session = get_session(session_id)
+    if session["state"] in {"completed", "failed", "blocked"}:
+        raise ValueError("Session is terminal and cannot accept more steps")
     plan = session["receipts"]["plan"]
     step_ids = [s["id"] for s in plan["steps"]]
     if step_id not in step_ids:
