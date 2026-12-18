@@ -21,6 +21,10 @@ PEER_ALLOWED_GNE_TOOLS = frozenset({
     "gne_fs_read_multi",
     "gne_fs_list",
     "gne_fs_stat",
+    "gne_coding_project_discover",
+    "gne_coding_task_classify",
+    "gne_coding_plan_build",
+    "gne_coding_session_status",
 })
 
 TASK_STATES = (
