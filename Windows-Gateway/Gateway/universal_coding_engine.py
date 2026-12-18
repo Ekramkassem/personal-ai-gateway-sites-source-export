@@ -12,6 +12,7 @@ import os
 import re
 import sqlite3
 import uuid
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -103,7 +104,7 @@ def discover_project(root: str | os.PathLike[str], *, max_files: int = MAX_FILES
                     size = p.stat().st_size
                 except OSError:
                     continue
-                if size > MAX_FILE_BYTES:
+                if size > MAX_FILE_BYTES or ext in {".json", ".toml", ".xml", ".yml", ".yaml"}:
                     continue
                 files.append({"path": rel, "bytes": size, "extension": ext})
                 languages[ext] = languages.get(ext, 0) + 1
@@ -204,7 +205,7 @@ def create_session(project_root: str, description: str, plan: dict[str, Any]) ->
     session_id = uuid.uuid4().hex
     now = utc_now()
     task_hash = hashlib.sha256(description.encode()).hexdigest()
-    with _db() as c:
+    with closing(_db()) as c:
         c.execute("""INSERT INTO coding_sessions
             VALUES(?,?,?,?,?,?,?,?,?)""",
             (session_id, now, now, root, task_hash, plan["plan_sha256"],
