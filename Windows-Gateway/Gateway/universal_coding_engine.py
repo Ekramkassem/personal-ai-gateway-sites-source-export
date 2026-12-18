@@ -217,7 +217,7 @@ def create_session(project_root: str, description: str, plan: dict[str, Any]) ->
 def get_session(session_id: str) -> dict[str, Any]:
     if not isinstance(session_id, str) or not re.fullmatch(r"[0-9a-f]{32}", session_id):
         raise ValueError("Invalid session ID")
-    with _db() as c:
+    with closing(_db()) as c:
         row = c.execute("SELECT * FROM coding_sessions WHERE id=?", (session_id,)).fetchone()
     if not row:
         raise KeyError("Unknown coding session")
@@ -250,7 +250,7 @@ def record_step(session_id: str, step_id: str, state: str, receipt: dict[str, An
     index = len(prior)
     next_step = step_ids[index] if index < len(step_ids) else "done"
     overall = "failed" if state == "failed" else ("blocked" if state == "blocked" else ("completed" if next_step == "done" else "running"))
-    with _db() as c:
+    with closing(_db()) as c:
         c.execute("""UPDATE coding_sessions SET updated=?, state=?, current_step=?, receipts_json=?
                      WHERE id=?""",
                   (utc_now(), overall, next_step, json.dumps(receipts, sort_keys=True), session_id))
