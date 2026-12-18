@@ -108,7 +108,7 @@ def discover_project(root: str | os.PathLike[str], *, max_files: int = MAX_FILES
                     continue
                 files.append({"path": rel, "bytes": size, "extension": ext})
                 languages[ext] = languages.get(ext, 0) + 1
-                if re.search(r"(^|/)(test|tests|__tests__)(/|$)|(^|/)[^/]*(test|spec)\\.", rel, re.I):
+                if re.search(r"(^|/)(test|tests|__tests__)(/|$)|(^|/)[^/]*(test|spec)\.", rel, re.I):
                     tests.append(rel)
                 if len(files) >= max_files:
                     truncated = True
