@@ -237,6 +237,12 @@ def record_step(session_id: str, step_id: str, state: str, receipt: dict[str, An
     prior = receipts.setdefault("steps", [])
     if any(x.get("step_id") == step_id for x in prior):
         raise ValueError("Step already has a receipt")
+    completed = {x["step_id"] for x in prior if x.get("state") == "completed"}
+    spec = next(x for x in plan["steps"] if x["id"] == step_id)
+    if step_id != step_ids[len(prior)]:
+        raise ValueError("Steps must be recorded in planned order")
+    if not set(spec.get("depends_on", [])).issubset(completed):
+        raise ValueError("Step dependencies are not complete")
     prior.append({"step_id": step_id, "state": state, "receipt": receipt, "recorded_at": utc_now()})
     index = len(prior)
     next_step = step_ids[index] if index < len(step_ids) else "done"
