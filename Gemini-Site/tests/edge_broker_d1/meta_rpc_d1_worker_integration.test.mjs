@@ -163,6 +163,10 @@ test('Worker v3 + actual Gateway registry + MetaRpcD1BrokerPort: queue route pre
     args: { category: 'gne', include_schemas: true },
   });
   assert.equal(gneCatalog.structuredContent.count, Object.keys(GNE_TOOL_SCHEMAS).length);
+  assert.equal(
+    GNE_TOOL_SCHEMAS.gne_coding_project_discover.properties.max_files.maximum,
+    2500,
+  );
   const statTool = gneCatalog.structuredContent.tools.find((tool) => tool.name === 'gne_fs_stat');
   assert.equal(statTool.scope, 'brokered_gne');
   assert.equal(statTool.mutating, false);
