@@ -1,0 +1,33 @@
+name: Universal Coding Engine Tests
+
+on:
+  push:
+    branches:
+      - feature/universal-instant-coding-engine
+    paths:
+      - 'Windows-Gateway/Gateway/universal_coding_engine.py'
+      - 'Windows-Gateway/Gateway/universal_coding_engine_test.py'
+      - '.github/workflows/universal-coding-engine.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'Windows-Gateway/Gateway/universal_coding_engine.py'
+      - 'Windows-Gateway/Gateway/universal_coding_engine_test.py'
+      - '.github/workflows/universal-coding-engine.yml'
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile
+        working-directory: Windows-Gateway/Gateway
+        run: python -m py_compile universal_coding_engine.py universal_coding_engine_test.py
+      - name: Unit tests
+        working-directory: Windows-Gateway/Gateway
+        run: python -m unittest -v universal_coding_engine_test
