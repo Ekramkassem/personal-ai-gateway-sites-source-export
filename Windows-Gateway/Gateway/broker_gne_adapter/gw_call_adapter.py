@@ -89,7 +89,7 @@ _PROTECTED_DIRS: tuple[Path, ...] = tuple(
     ) if p is not None
 )
 _WRITE_OPS = frozenset({"gne_fs_write", "gne_fs_edit_block", "gne_fs_move", "gne_fs_undo"})
-_PATH_ARG_KEYS = ("path", "source", "destination", "root", "cwd")
+_PATH_ARG_KEYS = ("path", "source", "destination", "root", "cwd", "project_root")
 
 
 def _validate_v8_relative_path(raw_path: str, *, allow_empty: bool = False) -> str:
