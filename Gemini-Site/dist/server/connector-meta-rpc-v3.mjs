@@ -253,7 +253,7 @@ export const GNE_TOOL_SCHEMAS = Object.freeze({
   },
   gne_coding_project_discover: {
     type: 'object', required: ['project_root'],
-    properties: { project_root: { type: 'string', minLength: 1, maxLength: 512 }, max_files: { type: 'integer', minimum: 1, maximum: 25000 } },
+    properties: { project_root: { type: 'string', minLength: 1, maxLength: 512 }, max_files: { type: 'integer', minimum: 1, maximum: 2500 } },
     additionalProperties: false,
   },
   gne_coding_task_classify: {
