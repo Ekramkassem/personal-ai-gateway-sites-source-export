@@ -20,3 +20,6 @@ register_advanced_workspace(mcp)
 if __name__=="__main__":
     if sys.argv[1:]:raise SystemExit(2)
     mcp.run(transport="stdio")
+
+from universal_coding_engine_mcp import register as register_universal_coding
+register_universal_coding(mcp)
